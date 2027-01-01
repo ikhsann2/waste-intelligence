@@ -9,7 +9,15 @@ fail() { echo "GAGAL: $1"; shot gagal; screen | grep -oE '(text|content-desc)="[
 flow() { (cd "$OUT" && maestro test --no-ansi "$OLDPWD/$1" "${@:2}") || fail "$1"; }
 until_text() { local end=$((SECONDS + $2)); while [ $SECONDS -lt $end ]; do screen | grep -qE "$1" && { echo "OK: $1"; return 0; }; sleep 1; done; fail "tidak muncul: $1"; }
 # Menekan tombol di aplikasi kamera bawaan emulator.
-camera() { for i in $(seq 30); do X=$(screen); N=$(echo "$X" | tr '>' '>\n' | grep -E 'resource-id="[^"]*(done_button|shutter_button|confirm_button)"' | grep -v 'enabled="false"' | sort -r | head -1); D=$(echo "$X" | tr '>' '>\n' | grep -E 'resource-id="[^"]*(done_button|confirm_button)"' | head -1); N=${D:-$N}; B=$(echo "$N" | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | grep -oE '[0-9]+' | tr '\n' ' '); if [ -n "$B" ]; then set -- $B; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); [ -n "$D" ] && { echo "OK: foto diambil"; return 0; }; else echo "$X" | grep -oE 'text="(NEXT|Next|Allow|While using the app|Only this time|OK|Got it|Deny)"' | head -1; T=$(echo "$X" | tr '>' '>\n' | grep -E 'text="(NEXT|Next|While using the app|OK|Got it)"' | head -1 | grep -oE 'bounds="[^"]+"' | grep -oE '[0-9]+' | tr '\n' ' '); [ -n "$T" ] && { set -- $T; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); }; fi; sleep 2; done; fail kamera; }
+# Titik tengah elemen yang atributnya cocok dengan pola.
+center() { screen | sed 's/></>\n</g' | grep -E "$1" | grep -v 'enabled="false"' | head -1 | grep -oE 'bounds="[^"]+"' | grep -oE '[0-9]+' | tr '\n' ' ' | awk 'NF==4{print int(($1+$3)/2), int(($2+$4)/2)}'; }
+camera() {
+  for i in $(seq 40); do
+    C=$(center '(done_button|confirm_button)"|content-desc="Done"'); [ -n "$C" ] && { adb shell input tap $C; echo 'OK: foto diambil'; return 0; }
+    C=$(center 'text="(NEXT|Next|While using the app|OK|Got it)"'); [ -n "$C" ] || C=$(center 'shutter_button"|content-desc="Shutter"'); [ -n "$C" ] && adb shell input tap $C
+    sleep 3
+  done; fail kamera
+}
 
 adb wait-for-device; adb logcat -G 8M; adb logcat -c; adb reverse tcp:3000 tcp:3000; adb emu geo fix 119.4105 -5.1563
 adb shell settings put global hide_error_dialogs 1; adb shell cmd location set-location-enabled true; sleep 12

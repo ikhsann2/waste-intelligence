@@ -1,0 +1,4964 @@
+{
+ "openapi": "3.0.0",
+ "paths": {
+  "/api/health": {
+   "get": {
+    "operationId": "SettingsController_health",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Pengaturan"
+    ]
+   }
+  },
+  "/api/config": {
+   "get": {
+    "operationId": "SettingsController_config",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Pengaturan"
+    ]
+   }
+  },
+  "/api/settings": {
+   "get": {
+    "operationId": "SettingsController_get",
+    "parameters": [],
+    "responses": {
+     "403": {
+      "description": "Butuh izin: settings.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Pengaturan"
+    ]
+   },
+   "put": {
+    "operationId": "SettingsController_set",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SettingsDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "403": {
+      "description": "Butuh izin: settings.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Pengaturan"
+    ]
+   }
+  },
+  "/api/roles": {
+   "get": {
+    "operationId": "SettingsController_roles",
+    "parameters": [],
+    "responses": {
+     "403": {
+      "description": "Butuh izin: role.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Pengaturan"
+    ]
+   }
+  },
+  "/api/roles/{code}": {
+   "put": {
+    "operationId": "SettingsController_setRole",
+    "parameters": [
+     {
+      "name": "code",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RoleDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "403": {
+      "description": "Butuh izin: role.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Pengaturan"
+    ]
+   }
+  },
+  "/api/auth/login": {
+   "post": {
+    "operationId": "AuthController_login",
+    "parameters": [
+     {
+      "name": "x-device",
+      "required": true,
+      "in": "header",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LoginDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Autentikasi"
+    ]
+   }
+  },
+  "/api/auth/register": {
+   "post": {
+    "operationId": "AuthController_register",
+    "parameters": [
+     {
+      "name": "x-device",
+      "required": true,
+      "in": "header",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RegisterDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Autentikasi"
+    ]
+   }
+  },
+  "/api/auth/refresh": {
+   "post": {
+    "operationId": "AuthController_refresh",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RefreshDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Autentikasi"
+    ]
+   }
+  },
+  "/api/auth/invitation/accept": {
+   "post": {
+    "operationId": "AuthController_accept",
+    "parameters": [
+     {
+      "name": "x-device",
+      "required": true,
+      "in": "header",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AcceptDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Autentikasi"
+    ]
+   }
+  },
+  "/api/auth/forgot-password": {
+   "post": {
+    "operationId": "AuthController_forgot",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EmailDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Autentikasi"
+    ]
+   }
+  },
+  "/api/auth/reset-password": {
+   "post": {
+    "operationId": "AuthController_reset",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ResetDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Autentikasi"
+    ]
+   }
+  },
+  "/api/auth/logout": {
+   "post": {
+    "operationId": "AuthController_logout",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Autentikasi"
+    ]
+   }
+  },
+  "/api/auth/password": {
+   "post": {
+    "operationId": "AuthController_password",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PasswordDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Autentikasi"
+    ]
+   }
+  },
+  "/api/auth/verify/send": {
+   "post": {
+    "operationId": "AuthController_sendVerify",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Autentikasi"
+    ]
+   }
+  },
+  "/api/auth/verify": {
+   "post": {
+    "operationId": "AuthController_verify",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CodeDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Autentikasi"
+    ]
+   }
+  },
+  "/api/auth/sessions": {
+   "get": {
+    "operationId": "AuthController_sessions",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Autentikasi"
+    ]
+   }
+  },
+  "/api/auth/sessions/{id}": {
+   "delete": {
+    "operationId": "AuthController_revoke",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Autentikasi"
+    ]
+   }
+  },
+  "/api/users/me": {
+   "get": {
+    "operationId": "UsersController_me",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Pengguna"
+    ]
+   },
+   "patch": {
+    "operationId": "UsersController_update",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ProfileDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Pengguna"
+    ]
+   }
+  },
+  "/api/users/me/consents": {
+   "post": {
+    "operationId": "UsersController_consent",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ConsentDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Pengguna"
+    ]
+   }
+  },
+  "/api/users/me/delete": {
+   "post": {
+    "operationId": "UsersController_remove",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DeleteMeDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Pengguna"
+    ]
+   }
+  },
+  "/api/users/me/addresses": {
+   "get": {
+    "operationId": "UsersController_addresses",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Pengguna"
+    ]
+   },
+   "post": {
+    "operationId": "UsersController_addAddress",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AddressDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Pengguna"
+    ]
+   }
+  },
+  "/api/users/me/addresses/{id}": {
+   "patch": {
+    "operationId": "UsersController_editAddress",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AddressDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Pengguna"
+    ]
+   },
+   "delete": {
+    "operationId": "UsersController_delAddress",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Pengguna"
+    ]
+   }
+  },
+  "/api/users": {
+   "get": {
+    "operationId": "UsersController_list",
+    "parameters": [],
+    "responses": {
+     "403": {
+      "description": "Butuh izin: user.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Pengguna"
+    ]
+   }
+  },
+  "/api/users/{id}/active": {
+   "patch": {
+    "operationId": "UsersController_active",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ActiveDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "403": {
+      "description": "Butuh izin: user.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Pengguna"
+    ]
+   }
+  },
+  "/api/users/{id}/reset-code": {
+   "post": {
+    "operationId": "UsersController_resetCode",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "403": {
+      "description": "Butuh izin: user.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Pengguna"
+    ]
+   }
+  },
+  "/api/regions": {
+   "get": {
+    "operationId": "OrganizationsController_regions",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Organisasi dan wilayah"
+    ]
+   },
+   "post": {
+    "operationId": "OrganizationsController_addRegion",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RegionDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "403": {
+      "description": "Butuh izin: region.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Organisasi dan wilayah"
+    ]
+   }
+  },
+  "/api/regions/districts": {
+   "get": {
+    "operationId": "OrganizationsController_districts",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Organisasi dan wilayah"
+    ]
+   }
+  },
+  "/api/regions/districts/{code}/villages": {
+   "get": {
+    "operationId": "OrganizationsController_villages",
+    "parameters": [
+     {
+      "name": "code",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Organisasi dan wilayah"
+    ]
+   }
+  },
+  "/api/regions/search": {
+   "get": {
+    "operationId": "OrganizationsController_search",
+    "parameters": [],
+    "responses": {
+     "403": {
+      "description": "Butuh izin: region.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Organisasi dan wilayah"
+    ]
+   }
+  },
+  "/api/organizations": {
+   "get": {
+    "operationId": "OrganizationsController_list",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Organisasi dan wilayah"
+    ]
+   },
+   "post": {
+    "operationId": "OrganizationsController_create",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OrgDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "403": {
+      "description": "Butuh izin: org.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Organisasi dan wilayah"
+    ]
+   }
+  },
+  "/api/organizations/{id}": {
+   "patch": {
+    "operationId": "OrganizationsController_update",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OrgPatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "403": {
+      "description": "Butuh izin: org.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Organisasi dan wilayah"
+    ]
+   }
+  },
+  "/api/organizations/{id}/policy": {
+   "put": {
+    "operationId": "OrganizationsController_policy",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PolicyDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "403": {
+      "description": "Butuh izin: pickup.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Organisasi dan wilayah"
+    ]
+   }
+  },
+  "/api/service-areas": {
+   "put": {
+    "operationId": "OrganizationsController_areas",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AreaDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "403": {
+      "description": "Butuh izin: area.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Organisasi dan wilayah"
+    ]
+   }
+  },
+  "/api/facilities": {
+   "get": {
+    "operationId": "OrganizationsController_facilities",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Organisasi dan wilayah"
+    ]
+   },
+   "post": {
+    "operationId": "OrganizationsController_addFacility",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FacilityDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "403": {
+      "description": "Butuh izin: facility.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Organisasi dan wilayah"
+    ]
+   }
+  },
+  "/api/facilities/{id}": {
+   "delete": {
+    "operationId": "OrganizationsController_delFacility",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "403": {
+      "description": "Butuh izin: facility.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Organisasi dan wilayah"
+    ]
+   }
+  },
+  "/api/invitations": {
+   "get": {
+    "operationId": "OrganizationsController_invitations",
+    "parameters": [],
+    "responses": {
+     "403": {
+      "description": "Butuh izin: user.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Organisasi dan wilayah"
+    ]
+   },
+   "post": {
+    "operationId": "OrganizationsController_invite",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/InviteDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "403": {
+      "description": "Butuh izin: user.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Organisasi dan wilayah"
+    ]
+   }
+  },
+  "/api/files": {
+   "post": {
+    "operationId": "FileController_upload",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "file": {
+          "type": "string",
+          "format": "binary"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Berkas"
+    ]
+   }
+  },
+  "/api/files/{id}": {
+   "get": {
+    "operationId": "FileController_get",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "e",
+      "required": true,
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "s",
+      "required": true,
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Berkas"
+    ]
+   }
+  },
+  "/api/waste/categories": {
+   "get": {
+    "operationId": "WasteController_categories",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Sampah"
+    ]
+   }
+  },
+  "/api/waste/ai-status": {
+   "get": {
+    "operationId": "WasteController_status",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Sampah"
+    ]
+   }
+  },
+  "/api/waste/classify": {
+   "post": {
+    "operationId": "WasteController_classify",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "file": {
+          "type": "string",
+          "format": "binary"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Sampah"
+    ]
+   }
+  },
+  "/api/waste/classifications": {
+   "get": {
+    "operationId": "WasteController_history",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Sampah"
+    ]
+   }
+  },
+  "/api/waste/classification/{id}": {
+   "get": {
+    "operationId": "WasteController_one",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Sampah"
+    ]
+   },
+   "patch": {
+    "operationId": "WasteController_correct",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CorrectDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Sampah"
+    ]
+   }
+  },
+  "/api/waste/volume": {
+   "post": {
+    "operationId": "WasteController_volume",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/VolumeDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Sampah"
+    ]
+   }
+  },
+  "/api/waste/ai-quality": {
+   "get": {
+    "operationId": "WasteController_quality",
+    "parameters": [],
+    "responses": {
+     "403": {
+      "description": "Butuh izin: ai.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Sampah"
+    ]
+   }
+  },
+  "/api/waste/categories/{code}": {
+   "patch": {
+    "operationId": "WasteController_setCategory",
+    "parameters": [
+     {
+      "name": "code",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CategoryDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "403": {
+      "description": "Butuh izin: category.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Sampah"
+    ]
+   }
+  },
+  "/api/waste/items/{code}": {
+   "patch": {
+    "operationId": "WasteController_setItem",
+    "parameters": [
+     {
+      "name": "code",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ItemDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "403": {
+      "description": "Butuh izin: category.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Sampah"
+    ]
+   }
+  },
+  "/api/pickups": {
+   "post": {
+    "operationId": "PickupsController_create",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CreatePickupDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Pengangkutan"
+    ]
+   },
+   "get": {
+    "operationId": "PickupsController_list",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Pengangkutan"
+    ]
+   }
+  },
+  "/api/pickups/tasks": {
+   "get": {
+    "operationId": "PickupsController_tasks",
+    "parameters": [],
+    "responses": {
+     "403": {
+      "description": "Butuh izin: task.work"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Pengangkutan"
+    ]
+   }
+  },
+  "/api/pickups/{id}": {
+   "get": {
+    "operationId": "PickupsController_one",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Pengangkutan"
+    ]
+   }
+  },
+  "/api/pickups/{id}/cancel": {
+   "post": {
+    "operationId": "PickupsController_cancel",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NoteDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Pengangkutan"
+    ]
+   }
+  },
+  "/api/pickups/{id}/reschedule": {
+   "post": {
+    "operationId": "PickupsController_reschedule",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SlotDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Pengangkutan"
+    ]
+   }
+  },
+  "/api/pickups/{id}/rating": {
+   "post": {
+    "operationId": "PickupsController_rate",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RateDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Pengangkutan"
+    ]
+   }
+  },
+  "/api/pickups/{id}/approve": {
+   "post": {
+    "operationId": "PickupsController_approve",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ApproveDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "403": {
+      "description": "Butuh izin: pickup.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Pengangkutan"
+    ]
+   }
+  },
+  "/api/pickups/{id}/reject": {
+   "post": {
+    "operationId": "PickupsController_reject",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReasonDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "403": {
+      "description": "Butuh izin: pickup.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Pengangkutan"
+    ]
+   }
+  },
+  "/api/pickups/{id}/recommendations": {
+   "get": {
+    "operationId": "PickupsController_recommend",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "403": {
+      "description": "Butuh izin: pickup.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Pengangkutan"
+    ]
+   }
+  },
+  "/api/pickups/{id}/assign": {
+   "post": {
+    "operationId": "PickupsController_assign",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AssignDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "403": {
+      "description": "Butuh izin: pickup.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Pengangkutan"
+    ]
+   }
+  },
+  "/api/pickups/{id}/status": {
+   "patch": {
+    "operationId": "PickupsController_status",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StepDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "403": {
+      "description": "Butuh izin: task.work"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Pengangkutan"
+    ]
+   }
+  },
+  "/api/pickups/{id}/complete": {
+   "post": {
+    "operationId": "PickupsController_complete",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CompleteDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "403": {
+      "description": "Butuh izin: task.work"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Pengangkutan"
+    ]
+   }
+  },
+  "/api/pickups/{id}/issues": {
+   "post": {
+    "operationId": "PickupsController_issue",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/IssueDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "403": {
+      "description": "Butuh izin: task.work"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Pengangkutan"
+    ]
+   }
+  },
+  "/api/reports": {
+   "post": {
+    "operationId": "ReportsController_create",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CreateReportDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Laporan warga"
+    ]
+   },
+   "get": {
+    "operationId": "ReportsController_list",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Laporan warga"
+    ]
+   }
+  },
+  "/api/reports/{id}": {
+   "get": {
+    "operationId": "ReportsController_one",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Laporan warga"
+    ]
+   }
+  },
+  "/api/reports/{id}/status": {
+   "patch": {
+    "operationId": "ReportsController_status",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StatusDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "403": {
+      "description": "Butuh izin: report.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Laporan warga"
+    ]
+   }
+  },
+  "/api/reports/{id}/assign": {
+   "post": {
+    "operationId": "ReportsController_assign",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AssignDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "403": {
+      "description": "Butuh izin: report.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Laporan warga"
+    ]
+   }
+  },
+  "/api/employees": {
+   "get": {
+    "operationId": "EmployeesController_list",
+    "parameters": [],
+    "responses": {
+     "403": {
+      "description": "Butuh izin: pickup.view"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Petugas dan kendaraan"
+    ]
+   },
+   "post": {
+    "operationId": "EmployeesController_create",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CreateEmployeeDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "403": {
+      "description": "Butuh izin: employee.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Petugas dan kendaraan"
+    ]
+   }
+  },
+  "/api/employees/{id}": {
+   "patch": {
+    "operationId": "EmployeesController_update",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UpdateEmployeeDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "403": {
+      "description": "Butuh izin: employee.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Petugas dan kendaraan"
+    ]
+   }
+  },
+  "/api/employees/issues": {
+   "get": {
+    "operationId": "EmployeesController_issues",
+    "parameters": [],
+    "responses": {
+     "403": {
+      "description": "Butuh izin: pickup.view"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Petugas dan kendaraan"
+    ]
+   }
+  },
+  "/api/employees/me/summary": {
+   "get": {
+    "operationId": "EmployeesController_summary",
+    "parameters": [],
+    "responses": {
+     "403": {
+      "description": "Butuh izin: task.work"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Petugas dan kendaraan"
+    ]
+   }
+  },
+  "/api/vehicles": {
+   "get": {
+    "operationId": "EmployeesController_vehicles",
+    "parameters": [],
+    "responses": {
+     "403": {
+      "description": "Butuh izin: pickup.view"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Petugas dan kendaraan"
+    ]
+   },
+   "post": {
+    "operationId": "EmployeesController_addVehicle",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/VehicleDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "403": {
+      "description": "Butuh izin: vehicle.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Petugas dan kendaraan"
+    ]
+   }
+  },
+  "/api/vehicles/{id}": {
+   "patch": {
+    "operationId": "EmployeesController_editVehicle",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/VehiclePatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "403": {
+      "description": "Butuh izin: vehicle.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Petugas dan kendaraan"
+    ]
+   },
+   "delete": {
+    "operationId": "EmployeesController_delVehicle",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "403": {
+      "description": "Butuh izin: vehicle.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Petugas dan kendaraan"
+    ]
+   }
+  },
+  "/api/maps/nearby-pickups": {
+   "get": {
+    "operationId": "MapsController_nearby",
+    "parameters": [],
+    "responses": {
+     "403": {
+      "description": "Butuh izin: task.work"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Peta dan rute"
+    ]
+   }
+  },
+  "/api/maps/active-workers": {
+   "get": {
+    "operationId": "MapsController_workers",
+    "parameters": [],
+    "responses": {
+     "403": {
+      "description": "Butuh izin: pickup.view"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Peta dan rute"
+    ]
+   }
+  },
+  "/api/maps/overview": {
+   "get": {
+    "operationId": "MapsController_overview",
+    "parameters": [],
+    "responses": {
+     "403": {
+      "description": "Butuh izin: pickup.view"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Peta dan rute"
+    ]
+   }
+  },
+  "/api/maps/location": {
+   "post": {
+    "operationId": "MapsController_location",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LocationDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "403": {
+      "description": "Butuh izin: task.work"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Peta dan rute"
+    ]
+   },
+   "delete": {
+    "operationId": "MapsController_stop",
+    "parameters": [],
+    "responses": {
+     "403": {
+      "description": "Butuh izin: task.work"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Peta dan rute"
+    ]
+   }
+  },
+  "/api/maps/route": {
+   "post": {
+    "operationId": "MapsController_route",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RouteDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "403": {
+      "description": "Butuh izin: task.work"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Peta dan rute"
+    ]
+   }
+  },
+  "/api/maps/directions": {
+   "post": {
+    "operationId": "MapsController_directions",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DirectionsDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "403": {
+      "description": "Butuh izin: task.work"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Peta dan rute"
+    ]
+   }
+  },
+  "/api/banks": {
+   "get": {
+    "operationId": "BanksController_list",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Bank sampah"
+    ]
+   },
+   "post": {
+    "operationId": "BanksController_create",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BankDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "403": {
+      "description": "Butuh izin: bank.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Bank sampah"
+    ]
+   }
+  },
+  "/api/banks/{id}": {
+   "patch": {
+    "operationId": "BanksController_update",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BankPatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "403": {
+      "description": "Butuh izin: bank.operate"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Bank sampah"
+    ]
+   },
+   "delete": {
+    "operationId": "BanksController_remove",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "403": {
+      "description": "Butuh izin: bank.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Bank sampah"
+    ]
+   }
+  },
+  "/api/banks/{id}/prices": {
+   "put": {
+    "operationId": "BanksController_price",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PriceDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "403": {
+      "description": "Butuh izin: bank.operate"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Bank sampah"
+    ]
+   }
+  },
+  "/api/banks/{id}/join": {
+   "post": {
+    "operationId": "BanksController_member",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Bank sampah"
+    ]
+   }
+  },
+  "/api/banks/{id}/deposits": {
+   "post": {
+    "operationId": "BanksController_propose",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DepositDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Bank sampah"
+    ]
+   }
+  },
+  "/api/banks/me/summary": {
+   "get": {
+    "operationId": "BanksController_mine",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Bank sampah"
+    ]
+   }
+  },
+  "/api/banks/deposits/{id}/cancel": {
+   "post": {
+    "operationId": "BanksController_cancel",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Bank sampah"
+    ]
+   }
+  },
+  "/api/banks/deposits": {
+   "get": {
+    "operationId": "BanksController_deposits",
+    "parameters": [],
+    "responses": {
+     "403": {
+      "description": "Butuh izin: bank.operate"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Bank sampah"
+    ]
+   }
+  },
+  "/api/banks/{id}/customers": {
+   "get": {
+    "operationId": "BanksController_customers",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "403": {
+      "description": "Butuh izin: bank.operate"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Bank sampah"
+    ]
+   }
+  },
+  "/api/banks/{id}/report": {
+   "get": {
+    "operationId": "BanksController_report",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "403": {
+      "description": "Butuh izin: bank.operate"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Bank sampah"
+    ]
+   }
+  },
+  "/api/banks/deposits/{id}/accept": {
+   "post": {
+    "operationId": "BanksController_accept",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WeighDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "403": {
+      "description": "Butuh izin: bank.operate"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Bank sampah"
+    ]
+   }
+  },
+  "/api/banks/deposits/{id}/reject": {
+   "post": {
+    "operationId": "BanksController_reject",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NoteDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "403": {
+      "description": "Butuh izin: bank.operate"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Bank sampah"
+    ]
+   }
+  },
+  "/api/banks/{id}/walk-in": {
+   "post": {
+    "operationId": "BanksController_walkIn",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WalkInDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "403": {
+      "description": "Butuh izin: bank.operate"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Bank sampah"
+    ]
+   }
+  },
+  "/api/banks/{id}/withdraw": {
+   "post": {
+    "operationId": "BanksController_withdraw",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WithdrawDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "403": {
+      "description": "Butuh izin: bank.operate"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Bank sampah"
+    ]
+   }
+  },
+  "/api/notifications": {
+   "get": {
+    "operationId": "NotificationController_list",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Notifikasi"
+    ]
+   }
+  },
+  "/api/notifications/read-all": {
+   "patch": {
+    "operationId": "NotificationController_readAll",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Notifikasi"
+    ]
+   }
+  },
+  "/api/notifications/{id}/read": {
+   "patch": {
+    "operationId": "NotificationController_read",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Notifikasi"
+    ]
+   }
+  },
+  "/api/notifications/preferences": {
+   "get": {
+    "operationId": "NotificationController_prefs",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Notifikasi"
+    ]
+   },
+   "patch": {
+    "operationId": "NotificationController_setPrefs",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PrefDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Notifikasi"
+    ]
+   }
+  },
+  "/api/notifications/devices": {
+   "post": {
+    "operationId": "NotificationController_device",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DeviceDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Notifikasi"
+    ]
+   }
+  },
+  "/api/notifications/devices/{token}": {
+   "delete": {
+    "operationId": "NotificationController_forget",
+    "parameters": [
+     {
+      "name": "token",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Notifikasi"
+    ]
+   }
+  },
+  "/api/notifications/broadcast": {
+   "post": {
+    "operationId": "NotificationController_broadcast",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BroadcastDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "403": {
+      "description": "Butuh izin: notify.send"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Notifikasi"
+    ]
+   }
+  },
+  "/api/analytics/overview": {
+   "get": {
+    "operationId": "AnalyticsController_overview",
+    "parameters": [],
+    "responses": {
+     "403": {
+      "description": "Butuh izin: analytics.view"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Statistik dan laporan"
+    ]
+   }
+  },
+  "/api/analytics/waste-volume": {
+   "get": {
+    "operationId": "AnalyticsController_volume",
+    "parameters": [],
+    "responses": {
+     "403": {
+      "description": "Butuh izin: analytics.view"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Statistik dan laporan"
+    ]
+   }
+  },
+  "/api/analytics/pickups": {
+   "get": {
+    "operationId": "AnalyticsController_pickups",
+    "parameters": [],
+    "responses": {
+     "403": {
+      "description": "Butuh izin: analytics.view"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Statistik dan laporan"
+    ]
+   }
+  },
+  "/api/analytics/regions": {
+   "get": {
+    "operationId": "AnalyticsController_regions",
+    "parameters": [],
+    "responses": {
+     "403": {
+      "description": "Butuh izin: analytics.view"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Statistik dan laporan"
+    ]
+   }
+  },
+  "/api/analytics/workers": {
+   "get": {
+    "operationId": "AnalyticsController_workers",
+    "parameters": [],
+    "responses": {
+     "403": {
+      "description": "Butuh izin: analytics.view"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Statistik dan laporan"
+    ]
+   }
+  },
+  "/api/analytics/export": {
+   "get": {
+    "operationId": "AnalyticsController_export",
+    "parameters": [],
+    "responses": {
+     "403": {
+      "description": "Butuh izin: analytics.view"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Statistik dan laporan"
+    ]
+   }
+  },
+  "/api/ai/assistant": {
+   "get": {
+    "operationId": "AiController_info",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "AI"
+    ]
+   },
+   "post": {
+    "operationId": "AiController_ask",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AskDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "AI"
+    ]
+   }
+  },
+  "/api/ai/scheduling": {
+   "post": {
+    "operationId": "AiController_schedule",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ScheduleDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "403": {
+      "description": "Butuh izin: ai.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "AI"
+    ]
+   }
+  },
+  "/api/ai/recommendations": {
+   "get": {
+    "operationId": "AiController_recommendations",
+    "parameters": [],
+    "responses": {
+     "403": {
+      "description": "Butuh izin: ai.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "AI"
+    ]
+   }
+  },
+  "/api/ai/recommendations/{id}/decide": {
+   "post": {
+    "operationId": "AiController_decide",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DecideDto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "403": {
+      "description": "Butuh izin: ai.manage, pickup.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "AI"
+    ]
+   }
+  },
+  "/api/ai/predictions": {
+   "get": {
+    "operationId": "AiController_predict",
+    "parameters": [],
+    "responses": {
+     "403": {
+      "description": "Butuh izin: ai.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "AI"
+    ]
+   }
+  },
+  "/api/ai/anomalies": {
+   "get": {
+    "operationId": "AiController_anomalies",
+    "parameters": [],
+    "responses": {
+     "403": {
+      "description": "Butuh izin: ai.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "AI"
+    ]
+   }
+  },
+  "/api/ai/models": {
+   "get": {
+    "operationId": "AiController_models",
+    "parameters": [],
+    "responses": {
+     "403": {
+      "description": "Butuh izin: ai.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "AI"
+    ]
+   }
+  },
+  "/api/audit": {
+   "get": {
+    "operationId": "AuditController_list",
+    "parameters": [],
+    "responses": {
+     "403": {
+      "description": "Butuh izin: audit.view"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Audit"
+    ]
+   }
+  },
+  "/api/audit/security": {
+   "get": {
+    "operationId": "AuditController_security",
+    "parameters": [],
+    "responses": {
+     "403": {
+      "description": "Butuh izin: settings.manage"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Audit"
+    ]
+   }
+  }
+ },
+ "info": {
+  "title": "Waste Intelligence API",
+  "description": "Smarter Waste. Cleaner Future.",
+  "version": "1.0",
+  "contact": {}
+ },
+ "tags": [],
+ "servers": [],
+ "components": {
+  "securitySchemes": {
+   "bearer": {
+    "scheme": "bearer",
+    "bearerFormat": "JWT",
+    "type": "http"
+   }
+  },
+  "schemas": {
+   "SettingsDto": {
+    "type": "object",
+    "properties": {
+     "announcement": {
+      "maxLength": 300,
+      "type": "string"
+     },
+     "scanPhotoDays": {
+      "maximum": 365,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "accessLogDays": {
+      "maximum": 1095,
+      "minimum": 30,
+      "type": "integer"
+     },
+     "registrationOpen": {
+      "type": "boolean"
+     }
+    }
+   },
+   "RoleDto": {
+    "type": "object",
+    "properties": {
+     "permissions": {
+      "type": "array",
+      "items": {
+       "items": {
+        "type": "string",
+        "enum": [
+         "org.manage",
+         "region.manage",
+         "area.manage",
+         "facility.manage",
+         "user.manage",
+         "role.manage",
+         "employee.manage",
+         "vehicle.manage",
+         "pickup.view",
+         "pickup.manage",
+         "report.view",
+         "report.manage",
+         "bank.manage",
+         "bank.operate",
+         "category.manage",
+         "analytics.view",
+         "ai.manage",
+         "audit.view",
+         "settings.manage",
+         "notify.send",
+         "task.work"
+        ]
+       }
+      }
+     }
+    },
+    "required": [
+     "permissions"
+    ]
+   },
+   "LoginDto": {
+    "type": "object",
+    "properties": {
+     "email": {
+      "maxLength": 160,
+      "type": "string"
+     },
+     "password": {
+      "maxLength": 200,
+      "type": "string"
+     }
+    },
+    "required": [
+     "email",
+     "password"
+    ]
+   },
+   "RegisterDto": {
+    "type": "object",
+    "properties": {
+     "fullName": {
+      "maxLength": 100,
+      "minLength": 3,
+      "type": "string"
+     },
+     "phone": {
+      "type": "string",
+      "pattern": "^62\\d{8,13}$"
+     },
+     "email": {
+      "maxLength": 160,
+      "type": "string",
+      "format": "email"
+     },
+     "password": {
+      "maxLength": 200,
+      "minLength": 10,
+      "type": "string"
+     },
+     "address": {
+      "maxLength": 250,
+      "minLength": 5,
+      "type": "string"
+     },
+     "villageId": {
+      "type": "string",
+      "pattern": "^\\d{2}\\.\\d{2}\\.\\d{2}\\.\\d{4}$"
+     },
+     "acceptPrivacy": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "fullName",
+     "phone",
+     "email",
+     "password",
+     "address",
+     "villageId",
+     "acceptPrivacy"
+    ]
+   },
+   "RefreshDto": {
+    "type": "object",
+    "properties": {
+     "refreshToken": {
+      "maxLength": 200,
+      "type": "string"
+     }
+    },
+    "required": [
+     "refreshToken"
+    ]
+   },
+   "AcceptDto": {
+    "type": "object",
+    "properties": {
+     "code": {
+      "maxLength": 60,
+      "type": "string"
+     },
+     "fullName": {
+      "maxLength": 100,
+      "minLength": 3,
+      "type": "string"
+     },
+     "phone": {
+      "type": "string",
+      "pattern": "^62\\d{8,13}$"
+     },
+     "password": {
+      "maxLength": 200,
+      "minLength": 10,
+      "type": "string"
+     },
+     "email": {
+      "type": "string",
+      "format": "email"
+     }
+    },
+    "required": [
+     "code",
+     "fullName",
+     "password",
+     "email"
+    ]
+   },
+   "EmailDto": {
+    "type": "object",
+    "properties": {
+     "email": {
+      "type": "string",
+      "format": "email"
+     }
+    },
+    "required": [
+     "email"
+    ]
+   },
+   "ResetDto": {
+    "type": "object",
+    "properties": {
+     "code": {
+      "maxLength": 20,
+      "type": "string"
+     },
+     "newPassword": {
+      "maxLength": 200,
+      "minLength": 10,
+      "type": "string"
+     },
+     "email": {
+      "type": "string",
+      "format": "email"
+     }
+    },
+    "required": [
+     "code",
+     "newPassword",
+     "email"
+    ]
+   },
+   "PasswordDto": {
+    "type": "object",
+    "properties": {
+     "currentPassword": {
+      "maxLength": 200,
+      "type": "string"
+     },
+     "newPassword": {
+      "maxLength": 200,
+      "minLength": 10,
+      "type": "string"
+     }
+    },
+    "required": [
+     "currentPassword",
+     "newPassword"
+    ]
+   },
+   "CodeDto": {
+    "type": "object",
+    "properties": {
+     "code": {
+      "type": "string",
+      "pattern": "^\\d{6}$"
+     }
+    },
+    "required": [
+     "code"
+    ]
+   },
+   "ProfileDto": {
+    "type": "object",
+    "properties": {
+     "fullName": {
+      "maxLength": 100,
+      "minLength": 3,
+      "type": "string"
+     },
+     "phone": {
+      "type": "string",
+      "pattern": "^62\\d{8,13}$"
+     },
+     "photoId": {
+      "type": "string",
+      "format": "uuid"
+     }
+    }
+   },
+   "ConsentDto": {
+    "type": "object",
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "LOKASI",
+       "NOTIFIKASI",
+       "PRIVASI"
+      ]
+     },
+     "granted": {
+      "type": "boolean"
+     },
+     "version": {
+      "maxLength": 20,
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "granted",
+     "version"
+    ]
+   },
+   "DeleteMeDto": {
+    "type": "object",
+    "properties": {
+     "password": {
+      "maxLength": 200,
+      "type": "string"
+     }
+    },
+    "required": [
+     "password"
+    ]
+   },
+   "AddressDto": {
+    "type": "object",
+    "properties": {
+     "label": {
+      "maxLength": 40,
+      "type": "string"
+     },
+     "street": {
+      "maxLength": 250,
+      "minLength": 5,
+      "type": "string"
+     },
+     "villageId": {
+      "type": "string",
+      "pattern": "^\\d{2}\\.\\d{2}\\.\\d{2}\\.\\d{4}$"
+     },
+     "lat": {
+      "type": "number"
+     },
+     "lng": {
+      "type": "number"
+     },
+     "isPrimary": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "street",
+     "villageId"
+    ]
+   },
+   "ActiveDto": {
+    "type": "object",
+    "properties": {
+     "active": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "active"
+    ]
+   },
+   "RegionDto": {
+    "type": "object",
+    "properties": {
+     "code": {
+      "type": "string",
+      "pattern": "^\\d{2}\\.\\d{2}$"
+     }
+    },
+    "required": [
+     "code"
+    ]
+   },
+   "OrgDto": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "maxLength": 120,
+      "minLength": 3,
+      "type": "string"
+     },
+     "type": {
+      "type": "string",
+      "enum": [
+       "PENGELOLA",
+       "PEMERINTAH",
+       "BANK_SAMPAH",
+       "SEKOLAH",
+       "PERUMAHAN",
+       "PERUSAHAAN"
+      ]
+     },
+     "parentId": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "phone": {
+      "maxLength": 30,
+      "type": "string"
+     },
+     "address": {
+      "maxLength": 250,
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "type"
+    ]
+   },
+   "OrgPatch": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "maxLength": 120,
+      "minLength": 3,
+      "type": "string"
+     },
+     "phone": {
+      "maxLength": 30,
+      "type": "string"
+     },
+     "address": {
+      "maxLength": 250,
+      "type": "string"
+     },
+     "active": {
+      "type": "boolean"
+     }
+    }
+   },
+   "PolicyDto": {
+    "type": "object",
+    "properties": {
+     "minDaysAhead": {
+      "maximum": 14,
+      "minimum": 0,
+      "type": "integer"
+     },
+     "maxDaysAhead": {
+      "maximum": 90,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "serviceStart": {
+      "type": "string",
+      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+     },
+     "serviceEnd": {
+      "type": "string",
+      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+     },
+     "cancelUntil": {
+      "type": "string",
+      "enum": [
+       "DISETUJUI",
+       "DITUGASKAN"
+      ]
+     },
+     "maxActivePerUser": {
+      "maximum": 50,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "citizenSeesWorker": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "minDaysAhead",
+     "maxDaysAhead",
+     "serviceStart",
+     "serviceEnd",
+     "cancelUntil",
+     "maxActivePerUser",
+     "citizenSeesWorker"
+    ]
+   },
+   "AreaDto": {
+    "type": "object",
+    "properties": {
+     "districts": {
+      "type": "array",
+      "items": {
+       "items": {
+        "type": "string",
+        "pattern": "^\\d{2}\\.\\d{2}\\.\\d{2}$"
+       },
+       "maxItems": 200
+      }
+     },
+     "orgId": {
+      "type": "string",
+      "format": "uuid"
+     }
+    },
+    "required": [
+     "districts"
+    ]
+   },
+   "FacilityDto": {
+    "type": "object",
+    "properties": {
+     "orgId": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "name": {
+      "maxLength": 120,
+      "minLength": 3,
+      "type": "string"
+     },
+     "type": {
+      "type": "string",
+      "enum": [
+       "TPA",
+       "TPS",
+       "TPS3R",
+       "PUSAT_DAUR_ULANG",
+       "KOMPOS",
+       "PENERIMA_B3"
+      ]
+     },
+     "address": {
+      "maxLength": 250,
+      "type": "string"
+     },
+     "lat": {
+      "type": "number"
+     },
+     "lng": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "name",
+     "type",
+     "lat",
+     "lng"
+    ]
+   },
+   "InviteDto": {
+    "type": "object",
+    "properties": {
+     "email": {
+      "type": "string",
+      "format": "email"
+     },
+     "role": {
+      "type": "string",
+      "enum": [
+       "ADMIN",
+       "GOVERNMENT",
+       "BANK_OPERATOR"
+      ]
+     },
+     "orgId": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "bankId": {
+      "type": "string",
+      "format": "uuid"
+     }
+    },
+    "required": [
+     "email",
+     "role"
+    ]
+   },
+   "CorrectDto": {
+    "type": "object",
+    "properties": {
+     "category": {
+      "type": "string",
+      "enum": [
+       "ORGANIK",
+       "ANORGANIK",
+       "RESIDU",
+       "B3"
+      ]
+     },
+     "item": {
+      "maxLength": 40,
+      "type": "string"
+     }
+    },
+    "required": [
+     "category"
+    ]
+   },
+   "VolumeDto": {
+    "type": "object",
+    "properties": {
+     "category": {
+      "type": "string",
+      "enum": [
+       "ORGANIK",
+       "ANORGANIK",
+       "RESIDU",
+       "B3"
+      ]
+     },
+     "container": {
+      "type": "string",
+      "enum": [
+       "kresek_kecil",
+       "kresek_besar",
+       "trash_bag",
+       "karung",
+       "tong",
+       "gerobak"
+      ]
+     },
+     "count": {
+      "maximum": 200,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "liters": {
+      "maximum": 50000,
+      "minimum": 0.1,
+      "type": "number"
+     },
+     "classificationId": {
+      "maxLength": 40,
+      "type": "string"
+     }
+    },
+    "required": [
+     "category"
+    ]
+   },
+   "CategoryDto": {
+    "type": "object",
+    "properties": {
+     "guidance": {
+      "maxLength": 500,
+      "type": "string"
+     },
+     "density": {
+      "maximum": 3,
+      "minimum": 0.01,
+      "type": "number"
+     }
+    }
+   },
+   "ItemDto": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "maxLength": 80,
+      "type": "string"
+     },
+     "sorting": {
+      "maxLength": 500,
+      "type": "string"
+     },
+     "handling": {
+      "maxLength": 500,
+      "type": "string"
+     },
+     "education": {
+      "maxLength": 500,
+      "type": "string"
+     },
+     "recyclable": {
+      "maxLength": 80,
+      "type": "string"
+     },
+     "active": {
+      "type": "boolean"
+     }
+    }
+   },
+   "CreatePickupDto": {
+    "type": "object",
+    "properties": {
+     "serviceType": {
+      "type": "string",
+      "enum": [
+       "RUMAH_TANGGA",
+       "ORGANIK",
+       "ANORGANIK",
+       "DAUR_ULANG",
+       "JUMLAH_BESAR",
+       "SAMPAH_LIAR",
+       "KHUSUS"
+      ]
+     },
+     "category": {
+      "type": "string",
+      "enum": [
+       "ORGANIK",
+       "ANORGANIK",
+       "RESIDU",
+       "B3"
+      ]
+     },
+     "classificationId": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "imageIds": {
+      "type": "array",
+      "items": {
+       "items": {
+        "type": "string",
+        "format": "uuid"
+       },
+       "maxItems": 5
+      }
+     },
+     "volumeLiters": {
+      "maximum": 50000,
+      "minimum": 0.1,
+      "type": "number"
+     },
+     "address": {
+      "maxLength": 250,
+      "minLength": 5,
+      "type": "string"
+     },
+     "villageId": {
+      "type": "string",
+      "pattern": "^\\d{2}\\.\\d{2}\\.\\d{2}\\.\\d{4}$"
+     },
+     "note": {
+      "maxLength": 500,
+      "type": "string"
+     },
+     "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$"
+     },
+     "time": {
+      "type": "string",
+      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+     },
+     "clientKey": {
+      "maxLength": 60,
+      "type": "string"
+     },
+     "lat": {
+      "type": "number"
+     },
+     "lng": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "serviceType",
+     "category",
+     "imageIds",
+     "volumeLiters",
+     "address",
+     "villageId",
+     "date",
+     "time",
+     "lat",
+     "lng"
+    ]
+   },
+   "NoteDto": {
+    "type": "object",
+    "properties": {
+     "note": {
+      "maxLength": 500,
+      "type": "string"
+     }
+    }
+   },
+   "SlotDto": {
+    "type": "object",
+    "properties": {
+     "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$"
+     },
+     "time": {
+      "type": "string",
+      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+     },
+     "note": {
+      "maxLength": 500,
+      "type": "string"
+     }
+    },
+    "required": [
+     "date",
+     "time"
+    ]
+   },
+   "RateDto": {
+    "type": "object",
+    "properties": {
+     "stars": {
+      "maximum": 5,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "comment": {
+      "maxLength": 400,
+      "type": "string"
+     }
+    },
+    "required": [
+     "stars"
+    ]
+   },
+   "ApproveDto": {
+    "type": "object",
+    "properties": {
+     "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$"
+     },
+     "time": {
+      "type": "string",
+      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+     },
+     "priority": {
+      "maximum": 3,
+      "minimum": 0,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "date",
+     "time"
+    ]
+   },
+   "ReasonDto": {
+    "type": "object",
+    "properties": {
+     "note": {
+      "maxLength": 500,
+      "minLength": 3,
+      "type": "string"
+     }
+    },
+    "required": [
+     "note"
+    ]
+   },
+   "AssignDto": {
+    "type": "object",
+    "properties": {
+     "employeeId": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "vehicleId": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$"
+     },
+     "time": {
+      "type": "string",
+      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+     },
+     "volumeLiters": {
+      "maximum": 100000,
+      "minimum": 1,
+      "type": "number"
+     },
+     "force": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "employeeId",
+     "date",
+     "time",
+     "volumeLiters"
+    ]
+   },
+   "StepDto": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "enum": [
+       "MENUJU_LOKASI",
+       "TIBA",
+       "PROSES",
+       "SELESAI",
+       "GAGAL",
+       "JADWAL_ULANG"
+      ]
+     },
+     "eventKey": {
+      "maxLength": 60,
+      "type": "string"
+     },
+     "at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "beforeIds": {
+      "type": "array",
+      "items": {
+       "items": {
+        "type": "string",
+        "format": "uuid"
+       },
+       "maxItems": 5
+      }
+     },
+     "afterIds": {
+      "type": "array",
+      "items": {
+       "items": {
+        "type": "string",
+        "format": "uuid"
+       },
+       "maxItems": 5
+      }
+     },
+     "note": {
+      "maxLength": 500,
+      "type": "string"
+     }
+    },
+    "required": [
+     "status"
+    ]
+   },
+   "CompleteDto": {
+    "type": "object",
+    "properties": {
+     "eventKey": {
+      "maxLength": 60,
+      "type": "string"
+     },
+     "at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "beforeIds": {
+      "type": "array",
+      "items": {
+       "items": {
+        "type": "string",
+        "format": "uuid"
+       },
+       "maxItems": 5
+      }
+     },
+     "afterIds": {
+      "type": "array",
+      "items": {
+       "items": {
+        "type": "string",
+        "format": "uuid"
+       },
+       "maxItems": 5
+      }
+     },
+     "actualKg": {
+      "maximum": 100000,
+      "minimum": 0,
+      "type": "number"
+     },
+     "actualLiters": {
+      "maximum": 200000,
+      "minimum": 0,
+      "type": "number"
+     },
+     "note": {
+      "maxLength": 500,
+      "type": "string"
+     }
+    },
+    "required": [
+     "afterIds"
+    ]
+   },
+   "IssueDto": {
+    "type": "object",
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "AKSES_TERTUTUP",
+       "ALAMAT_SALAH",
+       "SAMPAH_TIDAK_SESUAI",
+       "KENDARAAN",
+       "CUACA",
+       "LAINNYA"
+      ]
+     },
+     "note": {
+      "maxLength": 500,
+      "minLength": 3,
+      "type": "string"
+     },
+     "imageIds": {
+      "type": "array",
+      "items": {
+       "items": {
+        "type": "string",
+        "format": "uuid"
+       },
+       "maxItems": 3
+      }
+     },
+     "eventKey": {
+      "maxLength": 60,
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "note"
+    ]
+   },
+   "CreateReportDto": {
+    "type": "object",
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "MENUMPUK",
+       "LIAR",
+       "PEMBUANGAN_ILEGAL",
+       "TEMPAT_PENUH",
+       "SUNGAI",
+       "FASILITAS_UMUM",
+       "LAINNYA"
+      ]
+     },
+     "description": {
+      "maxLength": 1000,
+      "minLength": 10,
+      "type": "string"
+     },
+     "address": {
+      "maxLength": 250,
+      "type": "string"
+     },
+     "villageId": {
+      "type": "string",
+      "pattern": "^\\d{2}\\.\\d{2}\\.\\d{2}\\.\\d{4}$"
+     },
+     "occurredAt": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "imageIds": {
+      "type": "array",
+      "items": {
+       "items": {
+        "type": "string",
+        "format": "uuid"
+       },
+       "maxItems": 5
+      }
+     },
+     "lat": {
+      "type": "number"
+     },
+     "lng": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "kind",
+     "description",
+     "villageId",
+     "occurredAt",
+     "imageIds",
+     "lat",
+     "lng"
+    ]
+   },
+   "StatusDto": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "enum": [
+       "TERVERIFIKASI",
+       "DITOLAK",
+       "SELESAI"
+      ]
+     },
+     "note": {
+      "maxLength": 500,
+      "type": "string"
+     },
+     "priority": {
+      "maximum": 3,
+      "minimum": 0,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "status"
+    ]
+   },
+   "CreateEmployeeDto": {
+    "type": "object",
+    "properties": {
+     "fullName": {
+      "maxLength": 100,
+      "minLength": 3,
+      "type": "string"
+     },
+     "employeeNo": {
+      "maxLength": 30,
+      "type": "string"
+     },
+     "phone": {
+      "type": "string",
+      "pattern": "^62\\d{8,13}$"
+     },
+     "email": {
+      "type": "string",
+      "format": "email"
+     },
+     "position": {
+      "maxLength": 60,
+      "minLength": 2,
+      "type": "string"
+     },
+     "orgId": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "dailyCapacity": {
+      "maximum": 200,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "categories": {
+      "type": "array",
+      "items": {
+       "items": {
+        "type": "string",
+        "enum": [
+         "ORGANIK",
+         "ANORGANIK",
+         "RESIDU",
+         "B3"
+        ]
+       }
+      }
+     },
+     "districts": {
+      "type": "array",
+      "items": {
+       "items": {
+        "type": "string",
+        "pattern": "^\\d{2}\\.\\d{2}\\.\\d{2}$"
+       },
+       "maxItems": 200
+      }
+     },
+     "shifts": {
+      "type": "array",
+      "items": {
+       "items": {},
+       "maxItems": 7
+      }
+     },
+     "vehicleId": {
+      "type": "string",
+      "format": "uuid"
+     }
+    },
+    "required": [
+     "fullName",
+     "phone",
+     "email",
+     "position"
+    ]
+   },
+   "UpdateEmployeeDto": {
+    "type": "object",
+    "properties": {
+     "fullName": {
+      "maxLength": 100,
+      "minLength": 3,
+      "type": "string"
+     },
+     "position": {
+      "maxLength": 60,
+      "minLength": 2,
+      "type": "string"
+     },
+     "active": {
+      "type": "boolean"
+     },
+     "dailyCapacity": {
+      "maximum": 200,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "categories": {
+      "type": "array",
+      "items": {
+       "items": {
+        "type": "string",
+        "enum": [
+         "ORGANIK",
+         "ANORGANIK",
+         "RESIDU",
+         "B3"
+        ]
+       }
+      }
+     },
+     "districts": {
+      "type": "array",
+      "items": {
+       "items": {
+        "type": "string",
+        "pattern": "^\\d{2}\\.\\d{2}\\.\\d{2}$"
+       },
+       "maxItems": 200
+      }
+     },
+     "shifts": {
+      "type": "array",
+      "items": {
+       "items": {},
+       "maxItems": 7
+      }
+     },
+     "vehicleId": {
+      "type": "string",
+      "format": "uuid"
+     }
+    }
+   },
+   "VehicleDto": {
+    "type": "object",
+    "properties": {
+     "orgId": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "name": {
+      "maxLength": 60,
+      "minLength": 2,
+      "type": "string"
+     },
+     "plate": {
+      "maxLength": 15,
+      "minLength": 3,
+      "type": "string"
+     },
+     "capacityLiters": {
+      "maximum": 100000,
+      "minimum": 10,
+      "type": "number"
+     },
+     "capacityKg": {
+      "maximum": 50000,
+      "minimum": 10,
+      "type": "number"
+     }
+    },
+    "required": [
+     "name",
+     "plate",
+     "capacityLiters",
+     "capacityKg"
+    ]
+   },
+   "VehiclePatch": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "maxLength": 60,
+      "minLength": 2,
+      "type": "string"
+     },
+     "capacityLiters": {
+      "maximum": 100000,
+      "minimum": 10,
+      "type": "number"
+     },
+     "capacityKg": {
+      "maximum": 50000,
+      "minimum": 10,
+      "type": "number"
+     },
+     "active": {
+      "type": "boolean"
+     }
+    }
+   },
+   "LocationDto": {
+    "type": "object",
+    "properties": {
+     "pickupId": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "accuracy": {
+      "maximum": 10000,
+      "minimum": 0,
+      "type": "number"
+     },
+     "lat": {
+      "type": "number"
+     },
+     "lng": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "pickupId",
+     "lat",
+     "lng"
+    ]
+   },
+   "RouteDto": {
+    "type": "object",
+    "properties": {
+     "toFacility": {
+      "type": "boolean"
+     },
+     "lat": {
+      "type": "number"
+     },
+     "lng": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "lat",
+     "lng"
+    ]
+   },
+   "DirectionsDto": {
+    "type": "object",
+    "properties": {
+     "fromLat": {
+      "maximum": 90,
+      "minimum": -90,
+      "type": "number"
+     },
+     "fromLng": {
+      "maximum": 180,
+      "minimum": -180,
+      "type": "number"
+     },
+     "pickupId": {
+      "type": "string",
+      "format": "uuid"
+     }
+    },
+    "required": [
+     "fromLat",
+     "fromLng",
+     "pickupId"
+    ]
+   },
+   "BankDto": {
+    "type": "object",
+    "properties": {
+     "orgId": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "name": {
+      "maxLength": 120,
+      "minLength": 3,
+      "type": "string"
+     },
+     "address": {
+      "maxLength": 250,
+      "minLength": 5,
+      "type": "string"
+     },
+     "phone": {
+      "maxLength": 30,
+      "type": "string"
+     },
+     "hours": {
+      "type": "array",
+      "items": {
+       "items": {},
+       "maxItems": 7
+      }
+     },
+     "lat": {
+      "type": "number"
+     },
+     "lng": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "name",
+     "address",
+     "lat",
+     "lng"
+    ]
+   },
+   "BankPatch": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "maxLength": 120,
+      "minLength": 3,
+      "type": "string"
+     },
+     "address": {
+      "maxLength": 250,
+      "minLength": 5,
+      "type": "string"
+     },
+     "phone": {
+      "maxLength": 30,
+      "type": "string"
+     },
+     "hours": {
+      "type": "array",
+      "items": {
+       "items": {},
+       "maxItems": 7
+      }
+     },
+     "active": {
+      "type": "boolean"
+     }
+    }
+   },
+   "PriceDto": {
+    "type": "object",
+    "properties": {
+     "itemCode": {
+      "maxLength": 40,
+      "type": "string"
+     },
+     "pricePerKg": {
+      "maximum": 1000000,
+      "minimum": 0,
+      "type": "integer"
+     },
+     "active": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "itemCode",
+     "pricePerKg"
+    ]
+   },
+   "DepositDto": {
+    "type": "object",
+    "properties": {
+     "itemCode": {
+      "maxLength": 40,
+      "type": "string"
+     },
+     "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$"
+     },
+     "estimatedKg": {
+      "maximum": 5000,
+      "minimum": 0.1,
+      "type": "number"
+     },
+     "note": {
+      "maxLength": 300,
+      "type": "string"
+     }
+    },
+    "required": [
+     "itemCode",
+     "date"
+    ]
+   },
+   "WeighDto": {
+    "type": "object",
+    "properties": {
+     "actualKg": {
+      "maximum": 10000,
+      "minimum": 0.01,
+      "type": "number"
+     },
+     "note": {
+      "maxLength": 300,
+      "type": "string"
+     }
+    },
+    "required": [
+     "actualKg"
+    ]
+   },
+   "WalkInDto": {
+    "type": "object",
+    "properties": {
+     "customerNumber": {
+      "maxLength": 30,
+      "type": "string"
+     },
+     "itemCode": {
+      "maxLength": 40,
+      "type": "string"
+     },
+     "actualKg": {
+      "maximum": 10000,
+      "minimum": 0.01,
+      "type": "number"
+     },
+     "note": {
+      "maxLength": 300,
+      "type": "string"
+     }
+    },
+    "required": [
+     "customerNumber",
+     "itemCode",
+     "actualKg"
+    ]
+   },
+   "WithdrawDto": {
+    "type": "object",
+    "properties": {
+     "customerNumber": {
+      "maxLength": 30,
+      "type": "string"
+     },
+     "amount": {
+      "maximum": 100000000,
+      "minimum": 1000,
+      "type": "integer"
+     },
+     "note": {
+      "maxLength": 300,
+      "type": "string"
+     }
+    },
+    "required": [
+     "customerNumber",
+     "amount"
+    ]
+   },
+   "PrefDto": {
+    "type": "object",
+    "properties": {
+     "push": {
+      "type": "boolean"
+     },
+     "email": {
+      "type": "boolean"
+     }
+    }
+   },
+   "DeviceDto": {
+    "type": "object",
+    "properties": {
+     "token": {
+      "maxLength": 400,
+      "type": "string"
+     },
+     "platform": {
+      "type": "string",
+      "enum": [
+       "android",
+       "ios",
+       "web"
+      ]
+     }
+    },
+    "required": [
+     "token",
+     "platform"
+    ]
+   },
+   "BroadcastDto": {
+    "type": "object",
+    "properties": {
+     "title": {
+      "maxLength": 80,
+      "minLength": 3,
+      "type": "string"
+     },
+     "body": {
+      "maxLength": 400,
+      "minLength": 3,
+      "type": "string"
+     },
+     "audience": {
+      "type": "string",
+      "enum": [
+       "CITIZEN",
+       "WORKER",
+       "ALL"
+      ]
+     },
+     "orgId": {
+      "type": "string",
+      "format": "uuid"
+     }
+    },
+    "required": [
+     "title",
+     "body",
+     "audience"
+    ]
+   },
+   "AskDto": {
+    "type": "object",
+    "properties": {
+     "message": {
+      "maxLength": 500,
+      "minLength": 2,
+      "type": "string"
+     },
+     "lat": {
+      "type": "number"
+     },
+     "lng": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "message"
+    ]
+   },
+   "ScheduleDto": {
+    "type": "object",
+    "properties": {
+     "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$"
+     },
+     "orgId": {
+      "type": "string",
+      "format": "uuid"
+     }
+    },
+    "required": [
+     "date"
+    ]
+   },
+   "DecideDto": {
+    "type": "object",
+    "properties": {
+     "decision": {
+      "type": "string",
+      "enum": [
+       "DITERIMA",
+       "DITOLAK"
+      ]
+     },
+     "skip": {
+      "type": "array",
+      "items": {
+       "items": {
+        "type": "string",
+        "format": "uuid"
+       },
+       "maxItems": 200
+      }
+     }
+    },
+    "required": [
+     "decision"
+    ]
+   }
+  }
+ }
+}

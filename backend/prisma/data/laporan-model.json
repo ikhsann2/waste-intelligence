@@ -1,19 +1,19 @@
 {
- "version": "wi-1.61f94e68",
+ "version": "wi-1.72054449",
  "thresholds": {
-  "item": 0.5383719427971512,
+  "item": 0.5226769766607904,
   "category": 0.6,
   "special": 0.6960363984107971
  },
  "temperature": 0.9500000000000004,
  "weightDecay": 0.0001,
  "counts": {
-  "train": 24184,
-  "val": 5912,
+  "train": 26214,
+  "val": 6271,
   "test": 5134
  },
- "duplicatesRemoved": 3676,
- "itemAccuracy": 0.8965718737826256,
+ "duplicatesRemoved": 3679,
+ "itemAccuracy": 0.8955979742890534,
  "items": {
   "bukan_sampah": {
    "precision": 0.0,
@@ -23,68 +23,68 @@
   },
   "sisa_makanan": {
    "precision": 0.923,
-   "recall": 0.903,
-   "f1": 0.913,
+   "recall": 0.899,
+   "f1": 0.91,
    "n": 464
   },
   "daun": {
-   "precision": 0.911,
-   "recall": 0.96,
-   "f1": 0.935,
+   "precision": 0.912,
+   "recall": 0.973,
+   "f1": 0.942,
    "n": 75
   },
   "botol_plastik": {
-   "precision": 0.842,
-   "recall": 0.851,
-   "f1": 0.847,
+   "precision": 0.843,
+   "recall": 0.857,
+   "f1": 0.85,
    "n": 175
   },
   "kantong_plastik": {
-   "precision": 0.872,
-   "recall": 0.879,
-   "f1": 0.876,
+   "precision": 0.885,
+   "recall": 0.871,
+   "f1": 0.878,
    "n": 124
   },
   "kemasan_plastik": {
-   "precision": 0.867,
+   "precision": 0.871,
    "recall": 0.838,
-   "f1": 0.852,
+   "f1": 0.854,
    "n": 210
   },
   "styrofoam": {
-   "precision": 0.642,
+   "precision": 0.648,
    "recall": 0.814,
-   "f1": 0.718,
+   "f1": 0.722,
    "n": 86
   },
   "kertas": {
-   "precision": 0.9,
-   "recall": 0.944,
-   "f1": 0.922,
+   "precision": 0.908,
+   "recall": 0.934,
+   "f1": 0.921,
    "n": 287
   },
   "gelas_kertas": {
-   "precision": 0.812,
-   "recall": 0.804,
-   "f1": 0.808,
+   "precision": 0.814,
+   "recall": 0.814,
+   "f1": 0.814,
    "n": 97
   },
   "karton_minuman": {
-   "precision": 0.945,
-   "recall": 0.852,
-   "f1": 0.897,
+   "precision": 0.944,
+   "recall": 0.836,
+   "f1": 0.887,
    "n": 61
   },
   "kardus": {
-   "precision": 0.953,
-   "recall": 0.91,
-   "f1": 0.931,
+   "precision": 0.95,
+   "recall": 0.908,
+   "f1": 0.929,
    "n": 675
   },
   "kaleng": {
-   "precision": 0.891,
-   "recall": 0.869,
-   "f1": 0.88,
+   "precision": 0.894,
+   "recall": 0.872,
+   "f1": 0.883,
    "n": 397
   },
   "logam": {
@@ -95,38 +95,38 @@
   },
   "kaca": {
    "precision": 0.945,
-   "recall": 0.915,
+   "recall": 0.917,
    "f1": 0.93,
    "n": 708
   },
   "tekstil": {
    "precision": 0.991,
-   "recall": 0.973,
-   "f1": 0.982,
+   "recall": 0.97,
+   "f1": 0.98,
    "n": 329
   },
   "tisu_kotor": {
-   "precision": 0.633,
+   "precision": 0.644,
    "recall": 0.884,
-   "f1": 0.738,
+   "f1": 0.745,
    "n": 43
   },
   "popok": {
-   "precision": 0.979,
+   "precision": 0.959,
    "recall": 1.0,
-   "f1": 0.989,
+   "f1": 0.979,
    "n": 47
   },
   "keramik": {
-   "precision": 0.956,
-   "recall": 0.86,
-   "f1": 0.905,
+   "precision": 0.936,
+   "recall": 0.88,
+   "f1": 0.907,
    "n": 50
   },
   "puing": {
-   "precision": 0.821,
-   "recall": 0.821,
-   "f1": 0.821,
+   "precision": 0.815,
+   "recall": 0.786,
+   "f1": 0.8,
    "n": 28
   },
   "campuran": {
@@ -148,9 +148,9 @@
    "n": 61
   },
   "limbah_medis": {
-   "precision": 0.844,
+   "precision": 0.826,
    "recall": 0.894,
-   "f1": 0.869,
+   "f1": 0.859,
    "n": 85
   },
   "aerosol": {
@@ -160,8 +160,8 @@
    "n": 60
   }
  },
- "fineAccuracy": 0.899787785899552,
- "macroF1": 0.8720990041526092,
+ "fineAccuracy": 0.8988446121197831,
+ "macroF1": 0.871144115142917,
  "confusionItems": [
   [
    0,
@@ -190,17 +190,17 @@
    0
   ],
   [
-   2,
-   419,
+   4,
+   417,
    7,
    0,
-   6,
+   5,
    1,
    5,
    5,
    1,
    0,
-   5,
+   6,
    1,
    1,
    4,
@@ -218,7 +218,7 @@
   [
    0,
    2,
-   72,
+   73,
    0,
    0,
    0,
@@ -231,7 +231,7 @@
    0,
    0,
    0,
-   1,
+   0,
    0,
    0,
    0,
@@ -245,8 +245,8 @@
    0,
    3,
    0,
-   149,
-   2,
+   150,
+   1,
    2,
    0,
    0,
@@ -268,11 +268,11 @@
    4
   ],
   [
-   1,
-   5,
+   2,
+   4,
    0,
    0,
-   109,
+   108,
    0,
    1,
    0,
@@ -284,7 +284,7 @@
    0,
    0,
    3,
-   1,
+   2,
    0,
    0,
    0,
@@ -347,13 +347,13 @@
   ],
   [
    2,
-   1,
+   3,
    0,
    0,
    1,
    0,
    0,
-   271,
+   268,
    0,
    0,
    6,
@@ -368,7 +368,7 @@
    0,
    0,
    0,
-   1,
+   2,
    0
   ],
   [
@@ -378,70 +378,70 @@
    1,
    0,
    6,
+   3,
+   2,
+   79,
+   0,
+   1,
+   1,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0
+  ],
+  [
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   51,
+   8,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
    4,
-   2,
-   78,
-   0,
-   1,
-   1,
-   0,
-   2,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   1,
-   0
-  ],
-  [
-   0,
-   2,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   52,
-   7,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0
-  ],
-  [
-   1,
    4,
    0,
    1,
    2,
    0,
    9,
-   19,
+   17,
    0,
    1,
-   614,
-   4,
+   613,
+   3,
    4,
    1,
    1,
    7,
    0,
-   0,
+   1,
    2,
    0,
    2,
@@ -455,13 +455,13 @@
    0,
    0,
    2,
-   4,
+   3,
    1,
    0,
    1,
    0,
    1,
-   345,
+   346,
    27,
    8,
    0,
@@ -508,14 +508,14 @@
    21,
    0,
    7,
-   11,
+   10,
    0,
    1,
    0,
    2,
    6,
    4,
-   648,
+   649,
    1,
    1,
    0,
@@ -542,7 +542,7 @@
    0,
    0,
    1,
-   320,
+   319,
    4,
    0,
    0,
@@ -550,7 +550,7 @@
    0,
    0,
    0,
-   2,
+   3,
    0
   ],
   [
@@ -607,7 +607,7 @@
   ],
   [
    1,
-   4,
+   3,
    0,
    0,
    0,
@@ -623,7 +623,7 @@
    0,
    0,
    0,
-   43,
+   44,
    0,
    0,
    0,
@@ -632,7 +632,7 @@
    0
   ],
   [
-   1,
+   2,
    0,
    0,
    0,
@@ -650,7 +650,7 @@
    0,
    0,
    0,
-   23,
+   22,
    0,
    0,
    0,
@@ -716,8 +716,8 @@
    0,
    0,
    0,
-   0,
    1,
+   0,
    0,
    0,
    1,
@@ -791,9 +791,9 @@
  "categoryAccuracy": 0.9538784067085954,
  "categories": {
   "ORGANIK": {
-   "precision": 0.949,
-   "recall": 0.936,
-   "f1": 0.942,
+   "precision": 0.953,
+   "recall": 0.932,
+   "f1": 0.943,
    "n": 591
   },
   "ANORGANIK": {
@@ -804,8 +804,8 @@
   },
   "RESIDU": {
    "precision": 0.827,
-   "recall": 0.883,
-   "f1": 0.854,
+   "recall": 0.886,
+   "f1": 0.856,
    "n": 351
   },
   "B3": {
@@ -817,22 +817,22 @@
  },
  "confusionCategories": [
   [
-   553,
-   27,
-   10,
+   551,
+   30,
+   9,
    1
   ],
   [
-   21,
-   2935,
-   54,
-   17
+   18,
+   2936,
+   55,
+   18
   ],
   [
    6,
    33,
-   310,
-   2
+   311,
+   1
   ],
   [
    3,
@@ -844,15 +844,15 @@
  "perSource": {
   "Garbage V2": {
    "n": 405,
-   "itemAccuracy": 0.9753
+   "itemAccuracy": 0.9728
   },
   "RealWaste": {
    "n": 710,
-   "itemAccuracy": 0.8507
+   "itemAccuracy": 0.8493
   },
   "TrashBusters": {
    "n": 3976,
-   "itemAccuracy": 0.8969
+   "itemAccuracy": 0.8961
   },
   "recycling-dataset": {
    "n": 43,
@@ -861,21 +861,21 @@
  },
  "asShown": {
   "n": 5134,
-  "answered": 0.9632,
-  "precisionWhenAnswered": 0.9173,
-  "unsure": 0.0351,
-  "rejectedAsNotWaste": 0.0018,
+  "answered": 0.9638,
+  "precisionWhenAnswered": 0.9151,
+  "unsure": 0.0327,
+  "rejectedAsNotWaste": 0.0035,
   "hazardousMissed": 0.0617
  },
  "unseenSite": {
-  "itemAccuracy": 0.5818,
+  "itemAccuracy": 0.5857,
   "n": 4316
  },
  "zeroShot": {
   "E-waste": {
    "n": 299,
-   "recognised": 0.689,
-   "asHazardous": 0.7559
+   "recognised": 0.6656,
+   "asHazardous": 0.7358
   },
   "light bulbs": {
    "n": 203,
@@ -886,67 +886,72 @@
  "notWaste": {
   "foto sehari-hari": {
    "n": 400,
-   "rejected": 1.0,
-   "wronglyConfident": 0.0
+   "rejected": 0.995,
+   "wronglyConfident": 0.005
   },
   "benda yang belum pernah dilihat": {
    "n": 360,
-   "rejected": 0.8389,
-   "wronglyConfident": 0.1
+   "rejected": 0.85,
+   "wronglyConfident": 0.0917
+  },
+  "jenis ruangan yang belum pernah dilihat": {
+   "n": 405,
+   "rejected": 0.9975,
+   "wronglyConfident": 0.0025
   }
  },
  "lighting": {
   "normal": {
-   "n": 597,
-   "answered": 0.9782,
-   "precisionWhenAnswered": 0.9418,
-   "unsure": 0.0184,
-   "rejectedAsNotWaste": 0.0034,
-   "hazardousMissed": 0.0606
+   "n": 600,
+   "answered": 0.9667,
+   "precisionWhenAnswered": 0.9155,
+   "unsure": 0.0333,
+   "rejectedAsNotWaste": 0.0,
+   "hazardousMissed": 0.0278
   },
   "redup 45%": {
-   "n": 597,
-   "answered": 0.9598,
-   "precisionWhenAnswered": 0.9215,
-   "unsure": 0.0352,
-   "rejectedAsNotWaste": 0.005,
-   "hazardousMissed": 0.0606
+   "n": 600,
+   "answered": 0.955,
+   "precisionWhenAnswered": 0.8866,
+   "unsure": 0.045,
+   "rejectedAsNotWaste": 0.0,
+   "hazardousMissed": 0.0833
   },
   "gelap 20%": {
-   "n": 597,
-   "answered": 0.9481,
-   "precisionWhenAnswered": 0.8587,
-   "unsure": 0.0486,
-   "rejectedAsNotWaste": 0.0034,
-   "hazardousMissed": 0.2121
+   "n": 600,
+   "answered": 0.9217,
+   "precisionWhenAnswered": 0.8409,
+   "unsure": 0.0783,
+   "rejectedAsNotWaste": 0.0,
+   "hazardousMissed": 0.1667
   },
   "silau 180%": {
-   "n": 597,
-   "answered": 0.9296,
-   "precisionWhenAnswered": 0.8414,
-   "unsure": 0.0603,
-   "rejectedAsNotWaste": 0.0101,
-   "hazardousMissed": 0.2121
+   "n": 600,
+   "answered": 0.9167,
+   "precisionWhenAnswered": 0.8273,
+   "unsure": 0.0783,
+   "rejectedAsNotWaste": 0.005,
+   "hazardousMissed": 0.1111
   },
   "kontras rendah": {
-   "n": 597,
-   "answered": 0.9648,
-   "precisionWhenAnswered": 0.901,
-   "unsure": 0.0335,
-   "rejectedAsNotWaste": 0.0017,
-   "hazardousMissed": 0.0909
+   "n": 600,
+   "answered": 0.955,
+   "precisionWhenAnswered": 0.8901,
+   "unsure": 0.045,
+   "rejectedAsNotWaste": 0.0,
+   "hazardousMissed": 0.0278
   }
  },
  "mixedWaste": {
   "images": 150,
-  "categoriesFound": 0.7117,
-  "flaggedAsMixed": 0.5096,
+  "categoriesFound": 0.7365,
+  "flaggedAsMixed": 0.6038,
   "note": "4 foto digabung menjadi satu"
  },
  "latencyMs": {
-  "singlePhotoP50": 101,
-  "singlePhotoP95": 213,
-  "mixedP50": 202,
+  "singlePhotoP50": 54,
+  "singlePhotoP95": 125,
+  "mixedP50": 96,
   "cpuThreads": 1
  },
  "sha256": {
