@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart' hide Step;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:latlong2/latlong.dart';
+import 'package:latlong2/latlong.dart' hide Path;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:waste_intelligence/config/app_config.dart';
 import 'package:waste_intelligence/core/format.dart';
