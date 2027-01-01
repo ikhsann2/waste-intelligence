@@ -114,9 +114,14 @@ def cached(name, fn):
     z = np.load(p); return z['e'], [str(x) for x in z['lab']]
 
 
-def hf(name, split, label, keep=None, limit=None):
+def hf(name, split, label, keep=None, limit=None, revision=None):
     from datasets import load_dataset
-    d = load_dataset(name, split=split)
+    for n in range(4):
+        try:
+            d = load_dataset(name, split=split, revision=revision); break
+        except Exception as e:  # batas unduhan Hugging Face: tunggu lalu lanjutkan
+            if n == 3: raise
+            print('coba lagi', name, str(e)[:120], flush=True); time.sleep(90 * (n + 1))
     f = d.features[label]
     lab = [f.int2str(x) if hasattr(f, 'int2str') else str(x) for x in d[label]]
     idx = [i for i, x in enumerate(lab) if keep is None or x in keep]
@@ -151,11 +156,9 @@ def split_add(e, m, src):
     r = np.random.permutation(len(e)); a, b = int(.7 * len(r)), int(.85 * len(r))
     for key, ix in (('train', r[:a]), ('val', r[a:b]), ('test', r[b:])): parts[key].append((e[ix], m[ix], src))
 e, lab = cached('realwaste', realwaste); rw = (e, mask(lab, REAL)); split_add(*rw, 'RealWaste')
-from datasets import get_dataset_split_names, load_dataset_builder  # noqa: E402
 om = 'omasteam/waste-garbage-management-dataset'
-f = load_dataset_builder(om).info.features['label']; print('omasteam', f)
-keep = {n for n in getattr(f, 'names', []) if n.lower() in ('battery', 'clothes', 'shoes')}
-e, lab = cached('omasteam', lambda: hf(om, 'train', 'label', keep, 900))
+# Salinan parquet resmi Hugging Face: beberapa berkas besar, bukan puluhan ribu foto lepas.
+e, lab = cached('omasteam', lambda: hf(om, 'train', 'label', {'battery', 'Battery', 'clothes', 'Clothes', 'shoes', 'Shoes'}, 900, 'refs/convert/parquet')); keep = set(lab); print('omasteam', collections.Counter(lab))
 split_add(e, mask(lab, {x: ['baterai' if x.lower() == 'battery' else 'tekstil'] for x in keep}), 'Garbage V2')
 e, lab = cached('tisu', lambda: hf('viola77data/recycling-dataset', 'train', 'label', {'paper towel'}))
 split_add(e, mask(lab, {'paper towel': ['tisu_kotor']}), 'recycling-dataset')

@@ -21,9 +21,13 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install -q datasets pillow numpy onnx onnxruntime "tokenizers==0.21.4" sympy && pip install -q torch --index-url https://download.pytorch.org/whl/cpu
       # Embedding foto disimpan supaya pelatihan ulang tidak perlu mengolah ribuan foto lagi.
-      - uses: actions/cache@v4
-        with: { path: "cache-*.npz", key: "embedding-v1-${{ hashFiles('ai-engine/training/latih.py') }}", restore-keys: embedding-v1- }
+      - uses: actions/cache/restore@v4
+        with: { path: "cache-*.npz", key: "embedding-v1-${{ github.run_id }}", restore-keys: embedding-v1- }
       - run: python ai-engine/training/latih.py
+        env: { HF_HUB_DISABLE_XET: "1" }
+      - if: always()
+        uses: actions/cache/save@v4
+        with: { path: "cache-*.npz", key: "embedding-v1-${{ github.run_id }}" }
       - name: Terbitkan model
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
