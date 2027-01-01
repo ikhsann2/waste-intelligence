@@ -12,7 +12,7 @@ export const ARTICLES: Article[] = [
   { id: 'lapor', title: 'Melaporkan sampah liar', text: 'Buka menu Lapor di beranda, ambil foto, tandai lokasinya di peta, pilih jenis masalah, lalu kirim. Pengelola memverifikasi laporan, menugaskan petugas, dan menutupnya dengan foto bukti.' },
   { id: 'bank', title: 'Menabung di bank sampah', text: 'Buka Bank Sampah, pilih yang terdekat, lihat jenis yang diterima dan harganya, lalu ajukan setoran. Nilai rupiah dihitung dari berat timbangan di tempat, bukan dari perkiraan. Saldo bisa ditarik di bank sampah tersebut.' },
   { id: 'ecoenzyme', title: 'Membuat eco-enzyme', text: 'Campur gula merah, kulit buah, dan air dengan perbandingan 1:3:10 dalam wadah plastik. Buka tutupnya sebentar setiap hari pada bulan pertama untuk membuang gas. Saring setelah tiga bulan. Bisa dipakai sebagai cairan pembersih.' },
-  ...ITEMS.map(([code, name, cat, recyclable, sorting, handling, education]) => ({ id: code, title: name, text: `${name} termasuk sampah ${catName[cat].toLowerCase()}. ${sorting} ${handling} Potensi daur ulang: ${recyclable.toLowerCase()}. ${education}` })),
+  ...ITEMS.map(([code, name, cat, recyclable, sorting, handling, education]) => ({ id: code, title: name, text: `${name} termasuk ${cat === 'B3' ? catName[cat] : `sampah ${catName[cat].toLowerCase()}`}. ${sorting} ${handling} Potensi daur ulang: ${recyclable.toLowerCase()}. ${education}` })),
 ];
 
 const STOP = new Set('yang di ke dari dan atau apakah apa bagaimana cara gimana boleh bisa saya aku kami kita untuk dengan pada itu ini adalah ada tidak bersama kah ya dong mau ingin harus sampah dibuang buang membuang biasa tolong'.split(' '));

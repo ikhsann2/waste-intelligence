@@ -298,11 +298,13 @@ for im in ims[:100]: t = time.time(); clf(im); one.append(time.time() - t)
 rep['latencyMs'] = {'singlePhotoP50': round(1000 * float(np.median(one))), 'singlePhotoP95': round(1000 * float(np.quantile(one, .95))), 'mixedP50': round(1000 * float(np.median(lat))), 'cpuThreads': 1}
 rep['sha256'] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in OUT.glob('*.onnx')}
 (OUT / 'laporan.json').write_text(json.dumps(rep, indent=1, ensure_ascii=False))
-# Beberapa foto uji untuk tes otomatis server (MIT, TrashBusters/combined).
-want = {'plastic_water_bottles': 'botol', 'Z_A_Diaper': 'popok', 'food_waste': 'makanan', 'C_Cardboard': 'kardus', 'Y_Medicine and Medicine Strip': 'obat', 'aluminum_soda_cans': 'kaleng'}
-for i, x in enumerate(ds['original_label']):
-    if x in want:
-        im = ds[i]['image'].convert('RGB'); d = clf(im)['result']
-        if d['status'] == 'DIKENALI' and d['confidence'] > .9 and d['item'] and T[M.ITEMS[d['item']].get('of', d['item'])] in [T[c] for c in MAP[x]]:
-            im.thumbnail((640, 640)); im.save(OUT / f'contoh-{want.pop(x)}.jpg', quality=85)
+# Foto untuk tes otomatis perangkat lunak (bukan untuk menghitung akurasi). Hanya dari RealWaste, lisensi CC BY 4.0.
+zf = zipfile.ZipFile(fetch('https://archive.ics.uci.edu/static/public/908/realwaste.zip', 'realwaste.zip'))
+want = {'Plastic': ('botol', 'ANORGANIK'), 'Food Organics': ('makanan', 'ORGANIK'), 'Cardboard': ('kardus', 'ANORGANIK'), 'Metal': ('kaleng', 'ANORGANIK'), 'Miscellaneous Trash': ('residu', 'RESIDU')}
+for x in sorted(zf.namelist()):
+    k = x.split('/')[-2] if '/' in x else ''
+    if k in want and x.lower().endswith('.jpg') and '__MACOSX' not in x:
+        im = Image.open(io.BytesIO(zf.read(x))).convert('RGB'); d = clf(im)['result']
+        if d['status'] == 'DIKENALI' and d['confidence'] > .9 and d['item'] and d['category'] == want[k][1]:
+            im.thumbnail((640, 640)); im.save(OUT / f'contoh-{want.pop(k)[0]}.jpg', quality=85)
 print(json.dumps({k: v for k, v in rep.items() if not k.startswith('confusion')}, indent=1, ensure_ascii=False))

@@ -32,4 +32,5 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           gh release view model-ai -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create model-ai -R "$GITHUB_REPOSITORY" --prerelease --title "Model AI sampah" --notes "Berkas model untuk AI Engine. Hasil uji ada di laporan.json."
+          for a in $(gh release view model-ai -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' | grep '^contoh-'); do gh release delete-asset model-ai "$a" -y -R "$GITHUB_REPOSITORY"; done
           gh release upload model-ai hasil/* --clobber -R "$GITHUB_REPOSITORY"

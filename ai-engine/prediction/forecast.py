@@ -57,4 +57,4 @@ def forecast(start: str, values: list[float], horizon: int = 7) -> dict:
         ext = np.append(ext, p)
         out.append({'date': (d0 + dt.timedelta(i)).isoformat(), 'value': round(float(p), 1), 'low': round(float(max(0, p + min(lo, 0))), 1), 'high': round(float(p + max(hi, 0)), 1)})
     name = 'regresi ridge (hari, tren, rata-rata terakhir)' if use else 'rata-rata hari yang sama 4 minggu terakhir'
-    return {**base, 'enough': True, 'days': out, 'method': name, 'mae': round(mr if use else mb, 2), 'baselineMae': round(mb, 2), 'note': f'Metode: {name}. Rata-rata meleset {round(mr if use else mb, 1)} per hari pada {hold} hari uji terakhir.'}
+    return {**base, 'enough': True, 'days': out, 'method': name, 'mae': round(mr if use else mb, 2), 'baselineMae': round(mb, 2), 'note': f'Metode: {name}. Rata-rata meleset {str(round(mr if use else mb, 1)).replace('.', ',')} per hari pada {hold} hari uji terakhir.'}

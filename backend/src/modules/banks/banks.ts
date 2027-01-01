@@ -138,7 +138,7 @@ export class BanksController {
       const amount = Math.round(actualKg * price.pricePerKg);
       if (!(await t.wasteDeposit.updateMany({ where: { id: d.id, status: 'DIAJUKAN' }, data: { status: 'DITERIMA', actualKg, pricePerKg: price.pricePerKg, amount, note: note ?? d.note, handledBy: me.id, handledAt: new Date() } })).count) throw new ConflictException('Setoran sudah diproses');
       const c = await t.wasteBankCustomer.update({ where: { id: d.customerId }, data: { balance: { increment: amount } } });
-      await t.wasteTransaction.create({ data: { customerId: c.id, depositId: d.id, kind: 'SETORAN', amount, balance: c.balance, byUserId: me.id, note: `${actualKg} kg x Rp${price.pricePerKg}` } });
+      await t.wasteTransaction.create({ data: { customerId: c.id, depositId: d.id, kind: 'SETORAN', amount, balance: c.balance, byUserId: me.id, note: `${actualKg.toLocaleString('id-ID')} kg x Rp${price.pricePerKg.toLocaleString('id-ID')}` } });
       return t.wasteDeposit.findUniqueOrThrow({ where: { id: d.id }, include: DEPOSIT });
     });
     await this.notes.send([r.customer.userId], { title: 'Setoran diterima', body: `${r.item.name} ${r.actualKg} kg, Rp${r.amount!.toLocaleString('id-ID')} masuk ke saldo Anda.`, kind: 'BANK', refId: r.id });
