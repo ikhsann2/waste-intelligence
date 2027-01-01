@@ -149,7 +149,7 @@ class _BinGuideState extends State<_BinGuide> {
   static const _b = [('ORGANIK', 'Organik', 'Sisa makanan, sayur, buah, daun, dan ranting.'), ('ANORGANIK', 'Anorganik', 'Botol, kertas, kardus, kaleng, dan kaca yang sudah bersih.'), ('RESIDU', 'Residu', 'Tisu kotor, popok, dan styrofoam.'), ('B3', 'B3', 'Baterai, lampu, elektronik, dan obat. Jangan dicampur dengan sampah lain.')];
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [for (final (i, b) in _b.indexed) Semantics(button: true, selected: i == _i, label: b.$2, child: InkWell(borderRadius: BorderRadius.circular(14), onTap: () => setState(() => _i = i), child: Padding(padding: const EdgeInsets.all(8), child: Column(children: [BinIcon(b.$1, size: 56, open: i == _i), const Gap(6), Text(b.$2, style: TextStyle(fontSize: 12.5, fontWeight: i == _i ? FontWeight.w800 : FontWeight.w600))]))))]),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [for (final (i, b) in _b.indexed) Expanded(child: Semantics(button: true, selected: i == _i, label: b.$2, child: InkWell(borderRadius: BorderRadius.circular(14), onTap: () => setState(() => _i = i), child: Padding(padding: const EdgeInsets.all(8), child: Column(children: [BinIcon(b.$1, size: 56, open: i == _i), const Gap(6), Text(b.$2, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, fontWeight: i == _i ? FontWeight.w800 : FontWeight.w600))])))))]),
         const Gap(8), AnimatedSwitcher(duration: const Duration(milliseconds: 220), child: Text(_b[_i].$3, key: ValueKey(_i), style: const TextStyle(height: 1.5))),
       ]);
 }

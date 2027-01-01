@@ -127,29 +127,30 @@ class Head:
         z = np.load(path, allow_pickle=False)
         self.w, self.b, self.t = z['w'], z['b'], float(z['temperature'])
         self.text, self.text_names = z['text'], [str(x) for x in z['text_names']]
-        self.th_item, self.th_cat, self.th_special, self.th_neg = (float(x) for x in z['thresholds'])
+        self.th_item, self.th_cat, self.th_special = (float(x) for x in z['thresholds'])
         self.version = str(z['version'])
         self.trained = [str(x) for x in z['classes']]
-        self.cat_of = np.array([CATEGORIES.index(ITEMS[c]['category']) for c in self.trained])
-        self.neg = np.array([n == '-' for n in self.text_names])
+        self.cat_of = np.array([CATEGORIES.index(ITEMS[c]['category']) if ITEMS[c]['category'] else -1 for c in self.trained])
+        self.none = self.trained.index('bukan_sampah')
 
     def probs(self, e: np.ndarray):
         p = softmax((e @ self.w.T + self.b) / self.t)
         z = softmax(100 * e @ self.text.T)
         cat = np.stack([p[:, self.cat_of == i].sum(1) for i in range(4)], 1)
         sp = np.stack([z[:, [n == s for n in self.text_names]].sum(1) for s in SPECIAL], 1)
-        return p, cat, sp, z[:, self.neg].sum(1), z
+        return p, cat, sp, z
 
     def decide(self, e: np.ndarray) -> list[dict]:
-        p, cat, sp, neg, z = self.probs(e)
+        p, cat, sp, z = self.probs(e)
         out = []
         for i in range(len(e)):
             k = int(p[i].argmax())
             item, conf, level = self.trained[k], float(p[i, k]), 'item'
-            if neg[i] >= self.th_neg and conf < 0.9:
-                out.append({'item': None, 'category': None, 'confidence': float(1 - neg[i]), 'status': 'BUKAN_SAMPAH', 'alternatives': []})
+            special = sp[i].max() >= self.th_special and p[i, self.none] < 0.9
+            if not special and (k == self.none or p[i, self.none] >= 0.4):
+                out.append({'item': None, 'category': None, 'confidence': float(p[i, self.none]), 'status': 'BUKAN_SAMPAH', 'alternatives': []})
                 continue
-            if sp[i].max() >= self.th_special:
+            if special:
                 item, conf = SPECIAL[int(sp[i].argmax())], float(sp[i].max())
                 category = ITEMS[item]['category']
             else:
@@ -163,7 +164,7 @@ class Head:
                     if len(kids) > 1:
                         item = max(kids, key=lambda n: z[i, [t == n for t in self.text_names]].max())
             sure = conf >= (self.th_special if item in SPECIAL else self.th_item if level == 'item' else self.th_cat)
-            alt = [{'item': self.trained[j], 'category': ITEMS[self.trained[j]]['category'], 'confidence': round(float(p[i, j]), 4)} for j in p[i].argsort()[::-1][:4] if self.trained[j] != item and p[i, j] >= 0.03]
+            alt = [{'item': self.trained[j], 'category': ITEMS[self.trained[j]]['category'], 'confidence': round(float(p[i, j]), 4)} for j in p[i].argsort()[::-1][:4] if j != self.none and self.trained[j] != item and p[i, j] >= 0.03]
             out.append({'item': item, 'category': category, 'confidence': conf, 'status': 'DIKENALI' if sure else 'RAGU', 'alternatives': alt[:3]})
         return out
 

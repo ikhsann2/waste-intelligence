@@ -5,7 +5,8 @@ Dataset (diunduh saat latihan, tidak disimpan di repo):
   RealWaste (UCI 908)    CC BY 4.0  foto asli di tempat pembuangan akhir
   omasteam/waste-garbage-management-dataset  MIT  hanya baterai, pakaian, sepatu
   4w4kt/waste-dataset-image  lisensi tidak dinyatakan, HANYA untuk menguji lampu dan elektronik
-  frgfm/imagenette       Apache-2.0 hanya untuk menguji penolakan foto yang bukan sampah
+  frgfm/imagenette (Apache-2.0) dan jxie/flickr8k  foto sehari-hari yang bukan sampah. Empat jenis benda imagenette
+                         sengaja tidak ikut dilatih, supaya penolakannya diuji pada hal yang belum pernah dilihat
 """
 import collections, hashlib, io, json, pathlib, random, sys, time, urllib.request, zipfile
 from concurrent.futures import ThreadPoolExecutor
@@ -114,6 +115,12 @@ def cached(name, fn):
     z = np.load(p); return z['e'], [str(x) for x in z['lab']]
 
 
+def everyday(split, n):
+    from datasets import load_dataset
+    d = load_dataset('jxie/flickr8k', split=split, streaming=True)
+    return embed(r['image'] for _, r in zip(range(n), d)), ['foto'] * n
+
+
 def hf(name, split, label, keep=None, limit=None, revision=None):
     from datasets import load_dataset
     for n in range(4):
@@ -163,6 +170,11 @@ split_add(e, mask(lab, {x: ['baterai' if x.lower() == 'battery' else 'tekstil'] 
 e, lab = cached('tisu', lambda: hf('viola77data/recycling-dataset', 'train', 'label', {'paper towel'}))
 split_add(e, mask(lab, {'paper towel': ['tisu_kotor']}), 'recycling-dataset')
 
+SEEN, UNSEEN = {'English springer', 'church', 'French horn', 'gas pump', 'golf ball'}, {'tench', 'garbage truck', 'parachute', 'chain saw'}
+NONE = {**{x: ['bukan_sampah'] for x in SEEN | UNSEEN}, 'foto': ['bukan_sampah']}
+for fn, key in ((lambda: hf('frgfm/imagenette', 'train', 'label', SEEN, 160), 'bukan-a'), (lambda: everyday('train', 1100), 'bukan-b')):
+    e, lab = cached(key, fn); print(key, collections.Counter(lab)); cut = int(.85 * len(e)); r = np.random.permutation(len(e))
+    parts['train'].append((e[r[:cut]], mask(lab, NONE)[r[:cut]], 'bukan sampah')); parts['val'].append((e[r[cut:]], mask(lab, NONE)[r[cut:]], 'bukan sampah'))
 X = {k: np.concatenate([p[0] for p in v]) for k, v in parts.items()}
 Y = {k: np.concatenate([p[1] for p in v]) for k, v in parts.items()}
 S = {k: np.concatenate([[p[2]] * len(p[0]) for p in v]) for k, v in parts.items()}
@@ -198,7 +210,7 @@ def item_ok(p, y): return y[np.arange(len(y)), p.argmax(1)] > 0
 best = min(((nll(X['val'] @ w.T + b, Y['val'], 1), wd, w, b) for wd in (1e-5, 3e-5, 1e-4, 3e-4) for w, b in [fit(X['train'], Y['train'], wd)]), key=lambda r: r[0])
 _, wd, w, b = best
 temp = min(np.arange(.5, 3, .05), key=lambda t: nll(X['val'] @ w.T + b, Y['val'], t))
-cat_of = np.array([M.CATEGORIES.index(M.ITEMS[c]['category']) for c in M.TRAINED])
+cat_of = np.array([M.CATEGORIES.index(M.ITEMS[c]['category']) if M.ITEMS[c]['category'] else -1 for c in M.TRAINED])
 def cats(p): return np.stack([p[:, cat_of == i].sum(1) for i in range(4)], 1)
 def cat_true(y):  # -1 bila label asal tidak memastikan kategorinya
     c = np.stack([y[:, cat_of == i].sum(1) > 0 for i in range(4)], 1); return np.where(c.sum(1) == 1, c.argmax(1), -1)
@@ -211,14 +223,14 @@ th_item = max(.45, threshold(pv.max(1), item_ok(pv, Y['val']), .93)); th_cat = m
 zs = lambda e: M.softmax(100 * e @ text.T)
 nm = np.array(names)
 sp = lambda z: np.stack([z[:, nm == s].sum(1) for s in M.SPECIAL], 1)
-# Ambang jenis khusus dan "bukan sampah": paling banyak 1% foto sampah biasa (validasi) yang salah masuk.
-zv = zs(X['val']); th_special = max(.5, float(np.quantile(sp(zv).max(1), .99))); th_neg = max(.5, float(np.quantile(zv[:, nm == '-'].sum(1), .99)))
+# Ambang jenis khusus: paling banyak 1% foto sampah biasa (validasi) yang salah masuk.
+zv = zs(X['val']); th_special = max(.5, float(np.quantile(sp(zv)[Y['val'][:, T['bukan_sampah']] == 0].max(1), .99)))
 version = 'wi-1.' + hashlib.sha256(w.tobytes()).hexdigest()[:8]
-np.savez_compressed(OUT / 'kepala.npz', w=w.astype(np.float32), b=b.astype(np.float32), temperature=temp, text=text, text_names=np.array(names), thresholds=np.array([th_item, th_cat, th_special, th_neg]), classes=np.array(M.TRAINED), version=version)
+np.savez_compressed(OUT / 'kepala.npz', w=w.astype(np.float32), b=b.astype(np.float32), temperature=temp, text=text, text_names=np.array(names), thresholds=np.array([th_item, th_cat, th_special]), classes=np.array(M.TRAINED), version=version)
 
 # ---------- Pengujian pada data uji yang tidak pernah dilihat ----------
 head = M.Head(OUT / 'kepala.npz')
-rep = {'version': version, 'thresholds': {'item': th_item, 'category': th_cat, 'special': th_special, 'notWaste': th_neg}, 'temperature': float(temp), 'weightDecay': wd, 'counts': {k: int(len(v)) for k, v in X.items()}, 'duplicatesRemoved': int(dup.sum())}
+rep = {'version': version, 'thresholds': {'item': th_item, 'category': th_cat, 'special': th_special}, 'temperature': float(temp), 'weightDecay': wd, 'counts': {k: int(len(v)) for k, v in X.items()}, 'duplicatesRemoved': int(dup.sum())}
 pt = M.softmax((X['test'] @ w.T + b) / temp); ok = item_ok(pt, Y['test']); rep['itemAccuracy'] = float(ok.mean())
 single = Y['test'].sum(1) == 1; yt, yp = Y['test'][single].argmax(1), pt[single].argmax(1)
 def prf(t, p, n):
@@ -249,8 +261,9 @@ rep['unseenSite'] = {'itemAccuracy': round(float(item_ok(M.softmax(rw[0][veg] @ 
 # Lampu dan elektronik tanpa data latih.
 e, lab = cached('khusus', lambda: hf('4w4kt/waste-dataset-image', 'test', 'label', {'E-waste', 'light bulbs'}, 300)); d = head.decide(e); lab = np.array(lab)
 rep['zeroShot'] = {n: {'n': int((lab == n).sum()), 'recognised': round(float(np.mean([x['item'] == it and x['status'] == 'DIKENALI' for x, l in zip(d, lab) if l == n])), 4), 'asHazardous': round(float(np.mean([x['category'] == 'B3' for x, l in zip(d, lab) if l == n])), 4)} for n, it in (('E-waste', 'elektronik'), ('light bulbs', 'lampu'))}
-e, lab = cached('bukan', lambda: hf('frgfm/imagenette', 'validation', 'label', None, 60)) if False else cached('bukan', lambda: hf('frgfm/imagenette', 'validation', 'label', None, 60))
-d = head.decide(e); rep['notWaste'] = {'n': len(d), 'rejected': round(np.mean([x['status'] == 'BUKAN_SAMPAH' for x in d]), 4), 'wronglyConfident': round(np.mean([x['status'] == 'DIKENALI' for x in d]), 4)}
+rep['notWaste'] = {}
+for name, key, fn in (('foto sehari-hari', 'uji-b', lambda: everyday('test', 400)), ('benda yang belum pernah dilihat', 'uji-a', lambda: hf('frgfm/imagenette', 'validation', 'label', UNSEEN, 90))):
+    e, lab = cached(key, fn); d = head.decide(e); rep['notWaste'][name] = {'n': len(d), 'rejected': round(float(np.mean([x['status'] == 'BUKAN_SAMPAH' for x in d])), 4), 'wronglyConfident': round(float(np.mean([x['status'] == 'DIKENALI' for x in d])), 4)}
 
 # Pencahayaan dan sampah campuran: foto asli diolah ulang.
 from datasets import load_dataset  # noqa: E402

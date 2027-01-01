@@ -91,13 +91,18 @@ Future<FakeApi> open(WidgetTester t, {Json? me, Size size = const Size(400, 860)
   addTearDown(t.view.reset);
   final api = FakeApi(me: me, status: status);
   box = ProviderContainer(overrides: [apiProvider.overrideWithValue(api), prefsProvider.overrideWith(() => DevicePrefs((onboarded: onboarded, lessMotion: less))), tilesProvider.overrideWith((_) async => null), liveProvider.overrideWith(_Quiet.new)]);
-  addTearDown(box.dispose);
+  _last?.dispose();
+  _last = box;
   await t.pumpWidget(UncontrolledProviderScope(container: box, child: const WasteApp(splash: false)));
   await settle(t);
   return api;
 }
 
 class _Quiet extends LiveFeed { @override int build() => 0; }
+
+/// Setiap tes menutup aplikasi sampai tuntas, termasuk pengatur waktu sesi dan antrean.
+void uji(String name, Future<void> Function(WidgetTester) body) => testWidgets(name, (t) async { ProviderContainer? c; try { await body(t); } finally { c = _last; _last = null; await t.pumpWidget(const SizedBox()); c?.dispose(); await t.pump(const Duration(seconds: 1)); } });
+ProviderContainer? _last;
 
 void main() {
   test('format angka, rupiah, dan waktu', () {
@@ -109,56 +114,56 @@ void main() {
     expect(validPoint(0, 0), false); expect(validPoint(91, 0), false); expect(validPoint(double.nan, 1), false); expect(validPoint(-5.1, 119.4), true); expect(openNavigation(0, 0), throwsA(isA<ApiException>()));
   });
 
-  testWidgets('pengenalan, lalu halaman masuk', (t) async {
+  uji('pengenalan, lalu halaman masuk', (t) async {
     await open(t, onboarded: false);
     expect(find.text('Kelola sampah lebih cerdas dengan teknologi AI'), findsOneWidget); await t.tap(find.text('Berikutnya')); await settle(t); await t.tap(find.text('Berikutnya')); await settle(t); expect(find.text('Mulai Sekarang'), findsOneWidget); await t.tap(find.text('Mulai Sekarang')); await settle(t); expect(find.text('Daftar sebagai warga'), findsOneWidget);
     await t.tap(find.text('Masuk').last); await settle(t); expect(find.text('Wajib diisi'), findsNWidgets(2));
   });
-  testWidgets('pembuka tampil lalu menyingkir', (t) async {
+  uji('pembuka tampil lalu menyingkir', (t) async {
     SharedPreferences.setMockInitialValues({}); var done = false;
     await t.pumpWidget(MaterialApp(home: SplashOverlay(ready: true, onDone: () => done = true))); await t.pump(const Duration(milliseconds: 600)); expect(find.byType(Logo), findsOneWidget); for (var i = 0; i < 20; i++) { await t.pump(const Duration(milliseconds: 150)); } expect(done, true); await t.pumpWidget(const SizedBox());
   });
-  testWidgets('pendaftaran memeriksa isian', (t) async {
+  uji('pendaftaran memeriksa isian', (t) async {
     await open(t, size: const Size(400, 1800)); await t.tap(find.text('Daftar sebagai warga')); await settle(t); await t.ensureVisible(find.text('Buat akun')); await t.tap(find.text('Buat akun')); await settle(t); expect(find.text('Nama minimal 3 huruf'), findsOneWidget); expect(find.text('Minimal 10 karakter'), findsWidgets); expect(find.text('Pilih kecamatan'), findsOneWidget);
   });
 
   for (final size in [const Size(360, 720), const Size(1280, 800)]) {
-    testWidgets('semua tab warga terbuka di ${size.width.round()} px', (t) async {
+    uji('semua tab warga terbuka di ${size.width.round()} px', (t) async {
       await open(t, me: user('CITIZEN'), size: size); expect(find.text('Andi'), findsOneWidget); expect(find.text('Libur nasional besok'), findsOneWidget); expect(t.takeException(), null);
       for (final tab in ['Jemput', 'Riwayat', 'Profil']) { await t.tap(find.text(tab).last); await settle(t); expect(t.takeException(), null, reason: tab); }
     });
-    testWidgets('semua menu pengelola terbuka di ${size.width.round()} px', (t) async {
+    uji('semua menu pengelola terbuka di ${size.width.round()} px', (t) async {
       await open(t, me: user('ADMIN', adminPerms), size: size); final menu = menuFor(Session(user('ADMIN', adminPerms))); expect(menu.length, greaterThan(12)); expect(menu.any((m) => m.id == 'orgs' || m.id == 'system'), false);
       for (final m in menu) { box.read(adminPage.notifier).state = m.id; await settle(t); expect(t.takeException(), null, reason: m.id); }
     });
   }
-  testWidgets('menu Super Admin lengkap', (t) async {
+  uji('menu Super Admin lengkap', (t) async {
     final perms = [...adminPerms, 'org.manage', 'settings.manage', 'role.manage', 'region.manage']; await open(t, me: user('SUPER_ADMIN', perms), size: const Size(1280, 900)); final ids = menuFor(Session(user('SUPER_ADMIN', perms))).map((m) => m.id); expect(ids, containsAll(['orgs', 'system', 'audit', 'managers', 'users'])); for (final id in ids) { box.read(adminPage.notifier).state = id; await settle(t); expect(t.takeException(), null, reason: id); }
   });
-  testWidgets('pengelola menugaskan petugas dari rekomendasi', (t) async {
+  uji('pengelola menugaskan petugas dari rekomendasi', (t) async {
     final api = await open(t, me: user('ADMIN', adminPerms), status: 'DISETUJUI', size: const Size(500, 2200)); box.read(adminPage.notifier).state = 'requests'; await settle(t); await t.tap(find.text('Warga Satu')); await settle(t); await t.tap(find.text('Tugaskan petugas')); await settle(t); expect(find.text('Paling cocok'), findsOneWidget); await t.tap(find.text('Pilih')); await settle(t); expect(api.sent.any((s) => s.startsWith('POST /pickups/p1/assign') && s.contains('e1')), true);
   });
-  testWidgets('hasil ragu meminta pemeriksaan, B3 memberi peringatan', (t) async {
+  uji('hasil ragu meminta pemeriksaan, B3 memberi peringatan', (t) async {
     await open(t, me: user('CITIZEN'), size: const Size(420, 1700)); final nav = t.state<NavigatorState>(find.byType(Navigator).last);
     Json r(Json o) => {'id': 'c', 'status': 'RAGU', 'confidence': .31, 'item': null, 'category': null, 'objects': <dynamic>[], 'mixed': false, 'imageUrl': null, 'message': 'Jenis sampah belum dapat dipastikan. Silakan periksa atau pilih kategori secara manual.', 'warning': null, 'sorting': null, 'handling': null, 'recyclable': null, 'education': null, 'disclaimer': 'Hasil AI bisa keliru.', ...o};
     nav.push(MaterialPageRoute<void>(builder: (_) => ResultPage(result: r({})))); await settle(t); expect(find.textContaining('belum dapat dipastikan'), findsOneWidget); expect(t.widget<FilledButton>(find.ancestor(of: find.text('Jemput sampah ini'), matching: find.bySubtype<FilledButton>())).onPressed, null);
     nav.pop(); await settle(t); nav.push(MaterialPageRoute<void>(builder: (_) => ResultPage(result: r({'message': null, 'status': 'DIKENALI', 'item': {'code': 'baterai', 'name': 'Baterai'}, 'category': {'code': 'B3', 'name': 'B3 dan limbah khusus', 'color': '#D1453B'}, 'warning': 'Jangan dicampur dengan sampah biasa.'})))); await settle(t); expect(find.text('Jangan dicampur dengan sampah biasa.'), findsOneWidget); expect(find.text('Ajukan layanan khusus'), findsOneWidget);
   });
 
-  testWidgets('petugas offline: tersimpan, jujur belum sinkron, lalu terkirim berurutan', (t) async {
+  uji('petugas offline: tersimpan, jujur belum sinkron, lalu terkirim berurutan', (t) async {
     final api = await open(t, me: user('WORKER', ['task.work']), status: 'MENUJU_LOKASI'), out = box.read(outboxProvider.notifier); expect(find.text('Navigasi'), findsOneWidget); api.down = true;
     Step s(String k, String st) => Step(key: k, pickupId: 'p1', status: st, at: '2027-01-02T01:00:00Z', before: st == 'PROSES' ? [{'b64': base64Encode(png)}] : []);
     await out.add(s('k1', 'TIBA')); await out.add(s('k2', 'PROSES')); await settle(t); expect(find.textContaining('2 langkah tersimpan di ponsel, menunggu sinkron'), findsOneWidget); expect(find.text('Belum tersinkron'), findsNothing); expect(api.sent, isEmpty); expect((api.store['outbox'] as Map)['steps'], hasLength(2)); expect(find.text('Proses pengangkutan'), findsOneWidget);
     api.down = false; await out.flush(); await settle(t); final w = api.sent.where((x) => x.contains('/status') || x.startsWith('UP')).toList(); expect(w[0], contains('TIBA')); expect(w[1], startsWith('UP')); expect(w[2], allOf(contains('PROSES'), contains('beforeIds'), contains('k2'))); expect(box.read(outboxProvider), isEmpty); expect(api.store['outbox'], null);
   });
-  testWidgets('langkah yang ditolak server ditampilkan dan menahan langkah sesudahnya', (t) async {
+  uji('langkah yang ditolak server ditampilkan dan menahan langkah sesudahnya', (t) async {
     final api = await open(t, me: user('WORKER', ['task.work'])), out = box.read(outboxProvider.notifier); api.reject = 'Tugas ini sudah dibatalkan'; await out.add(Step(key: 'a', pickupId: 'p1', status: 'TIBA', at: 'x')); await out.add(Step(key: 'b', pickupId: 'p1', status: 'PROSES', at: 'x')); await settle(t); expect(find.textContaining('Ditolak server: Tugas ini sudah dibatalkan'), findsOneWidget); api.reject = null; await out.flush(); expect(api.sent.where((x) => x.contains('/status')), isEmpty); expect(box.read(outboxProvider), hasLength(2)); await out.retry(); expect(box.read(outboxProvider), isEmpty);
   });
-  testWidgets('tugas: tombol langkah mengikuti status', (t) async {
+  uji('tugas: tombol langkah mengikuti status', (t) async {
     for (final (s, b) in [('DITUGASKAN', 'Mulai dan buka navigasi'), ('MENUJU_LOKASI', 'Saya sudah tiba'), ('TIBA', 'Mulai mengangkut'), ('PROSES', 'Selesaikan tugas')]) { await open(t, me: user('WORKER', ['task.work']), status: s, size: const Size(420, 1500)); await t.tap(find.text('Jalan Uji 1').first); await settle(t); expect(find.text(b), findsOneWidget, reason: s); await t.pumpWidget(const SizedBox()); }
   });
-  testWidgets('teks besar tidak merusak beranda', (t) async { t.platformDispatcher.textScaleFactorTestValue = 1.6; addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue); await open(t, me: user('CITIZEN'), size: const Size(390, 844)); expect(t.takeException(), null); });
-  testWidgets('warga tidak bisa membuka halaman pengelola atau petugas', (t) async { await open(t, me: user('CITIZEN')); final c = t.element(find.byType(Scaffold).first); expect(c, isNotNull); expect(const Session({'role': 'CITIZEN', 'permissions': <String>[]}).home, '/home'); });
+  uji('teks besar tidak merusak beranda', (t) async { t.platformDispatcher.textScaleFactorTestValue = 1.6; addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue); await open(t, me: user('CITIZEN'), size: const Size(390, 844)); expect(t.takeException(), null); });
+  uji('warga tidak bisa membuka halaman pengelola atau petugas', (t) async { await open(t, me: user('CITIZEN')); final c = t.element(find.byType(Scaffold).first); expect(c, isNotNull); expect(const Session({'role': 'CITIZEN', 'permissions': <String>[]}).home, '/home'); });
   test('kontras tombol utama cukup', () { double l(Color c) => c.computeLuminance(); double k(Color a, Color b) { final x = l(a) + .05, y = l(b) + .05; return x > y ? x / y : y / x; } expect(k(AppColors.action, Colors.white), greaterThan(4.5)); expect(k(AppColors.muted, AppColors.background), greaterThan(4.5)); expect(k(AppColors.text, AppColors.background), greaterThan(7)); });
   test('titik peta bawaan di Makassar', () => expect(makassar, const LatLng(-5.1477, 119.4327)));
 }

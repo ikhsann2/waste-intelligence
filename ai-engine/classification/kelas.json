@@ -1,5 +1,6 @@
 {
   "items": {
+    "bukan_sampah":   {"category": null, "prompts": []},
     "sisa_makanan":   {"category": "ORGANIK", "prompts": ["leftover food scraps", "food waste", "rotten food and egg shells"]},
     "sayuran":        {"category": "ORGANIK", "of": "sisa_makanan", "prompts": ["vegetable scraps", "wilted vegetables"]},
     "buah":           {"category": "ORGANIK", "of": "sisa_makanan", "prompts": ["fruit peels", "rotten fruit", "a banana peel"]},

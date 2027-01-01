@@ -35,14 +35,14 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
         duration: const Duration(milliseconds: 500),
         decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [const [Color(0xFFE7F9EC), Color(0xFFF5FFF7), Color(0xFFDDF7E5)][_i], Colors.white])),
         child: SafeArea(child: Column(children: [
-          Padding(padding: const EdgeInsets.fromLTRB(20, 8, 8, 0), child: Row(children: [const Logo(size: 34), const Gap(8), const Wordmark(size: 16), const Spacer(), TextButton(onPressed: _done, child: const Text('Lewati'))])),
+          Padding(padding: const EdgeInsets.fromLTRB(20, 8, 8, 0), child: Row(children: [const Logo(size: 34), const Gap(8), const Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Wordmark(size: 16))), TextButton(onPressed: _done, child: const Text('Lewati'))])),
           Expanded(child: PageView.builder(controller: _c, itemCount: _pages.length, onPageChanged: (i) => setState(() => _i = i), itemBuilder: (context, i) => SingleChildScrollView(padding: const EdgeInsets.symmetric(horizontal: 28), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             SizedBox(height: (MediaQuery.sizeOf(context).height * .42).clamp(220, 420), child: Center(child: [const _ScanScene(), const _TruckScene(), const _GrowScene()][i])),
             Text(_pages[i].$1, style: Theme.of(context).textTheme.headlineMedium), const Gap(12), Text(_pages[i].$2, style: const TextStyle(fontSize: 16, height: 1.5, color: AppColors.muted)),
           ])))),
           Padding(padding: const EdgeInsets.fromLTRB(28, 12, 28, 24), child: Row(children: [
             for (var i = 0; i < _pages.length; i++) AnimatedContainer(duration: const Duration(milliseconds: 280), margin: const EdgeInsets.only(right: 7), width: i == _i ? 28 : 9, height: 9, decoration: BoxDecoration(color: i == _i ? AppColors.primary : AppColors.light, borderRadius: BorderRadius.circular(9))),
-            const Spacer(), FilledButton(onPressed: last ? _done : () => _c.nextPage(duration: const Duration(milliseconds: 380), curve: Curves.easeOutCubic), child: Text(last ? 'Mulai Sekarang' : 'Berikutnya')),
+            const Gap(8), Expanded(child: Align(alignment: Alignment.centerRight, child: FilledButton(onPressed: last ? _done : () => _c.nextPage(duration: const Duration(milliseconds: 380), curve: Curves.easeOutCubic), child: FittedBox(fit: BoxFit.scaleDown, child: Text(last ? 'Mulai Sekarang' : 'Berikutnya'))))),
           ])),
         ])),
       ),
