@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+**/build
+**/.dart_tool
+**/.env
+**/.env.*
+**/__pycache__
+**/*.onnx
+**/*.npz
+!classification/model/kepala.npz
+.git

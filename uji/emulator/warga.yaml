@@ -1,0 +1,42 @@
+appId: id.wasteintelligence.waste_intelligence
+---
+- launchApp: { clearState: true, permissions: { all: allow } }
+- extendedWaitUntil: { visible: "Lewati", timeout: 60000 }
+- takeScreenshot: 01-pengenalan
+- tapOn: "Berikutnya"
+- tapOn: "Berikutnya"
+- tapOn: "Mulai Sekarang"
+- extendedWaitUntil: { visible: "Daftar sebagai warga", timeout: 20000 }
+- takeScreenshot: 02-masuk
+- tapOn: "Daftar sebagai warga"
+- extendedWaitUntil: { visible: "Nama lengkap.*", timeout: 20000 }
+- tapOn: "Nama lengkap.*"
+- inputText: "Warga Uji"
+- hideKeyboard
+- tapOn: "Nomor telepon.*"
+- inputText: "081234567890"
+- hideKeyboard
+- tapOn: "Email.*"
+- inputText: "warga@uji.id"
+- hideKeyboard
+- scrollUntilVisible: { element: "Buat kata sandi.*" }
+- tapOn: "Buat kata sandi.*"
+- inputText: "kata-sandi-uji-1"
+- hideKeyboard
+- scrollUntilVisible: { element: "Kelurahan.*" }
+- tapOn: "Kecamatan.*"
+- tapOn: "Mariso"
+- extendedWaitUntil: { visible: "Kelurahan.*", timeout: 10000 }
+- tapOn: "Kelurahan.*"
+- tapOn: "Bontorannu"
+- scrollUntilVisible: { element: "Alamat lengkap.*" }
+- tapOn: "Alamat lengkap.*"
+- inputText: "Jalan Uji No 7"
+- hideKeyboard
+- scrollUntilVisible: { element: "Saya setuju.*" }
+- tapOn: "Saya setuju.*"
+- scrollUntilVisible: { element: "Buat akun" }
+- tapOn: "Buat akun"
+- extendedWaitUntil: { visible: "Scan sampah.*", timeout: 30000 }
+- waitForAnimationToEnd
+- takeScreenshot: 03-beranda

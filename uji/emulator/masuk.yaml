@@ -1,0 +1,26 @@
+appId: id.wasteintelligence.waste_intelligence
+---
+- extendedWaitUntil: { visible: "Profil", timeout: 20000 }
+- tapOn: "Profil"
+- scrollUntilVisible: { element: "Keluar", timeout: 30000 }
+- tapOn: "Keluar"
+- extendedWaitUntil: { visible: "Keluar\\?", timeout: 8000 }
+- tapOn: { text: "Keluar", index: 0 }
+- extendedWaitUntil: { visible: "Daftar sebagai warga", timeout: 20000 }
+- tapOn: "Email atau nomor telepon.*"
+- inputText: "petugas@uji.id"
+- hideKeyboard
+- tapOn: "Kata sandi.*"
+- inputText: "kata-sandi-uji-1"
+- hideKeyboard
+- tapOn: { text: "Masuk", index: 1 }
+- extendedWaitUntil: { visible: "Berikutnya", timeout: 30000 }
+- waitForAnimationToEnd
+- takeScreenshot: 10-beranda-petugas
+- tapOn: "Mulai tugas"
+- extendedWaitUntil: { visible: "Mulai dan buka navigasi", timeout: 15000 }
+- takeScreenshot: 11-tugas
+- tapOn: "Mulai dan buka navigasi"
+- extendedWaitUntil: { visible: "Setuju", timeout: 20000 }
+- takeScreenshot: 12-persetujuan-lokasi
+- tapOn: "Setuju"

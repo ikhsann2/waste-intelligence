@@ -1,0 +1,20 @@
+appId: id.wasteintelligence.waste_intelligence
+---
+- tapOn: "Jemput"
+- extendedWaitUntil: { visible: "Jemput sampah", timeout: 15000 }
+- scrollUntilVisible: { element: "Tentukan titik di peta" }
+- takeScreenshot: 05-formulir
+- tapOn: "Tentukan titik di peta"
+- extendedWaitUntil: { visible: "Pakai titik ini", timeout: 15000 }
+- waitForAnimationToEnd: { timeout: 8000 }
+- takeScreenshot: 06-peta
+- tapOn: "Pakai titik ini"
+- scrollUntilVisible: { element: "Kirim permintaan", timeout: 40000 }
+- tapOn: "Kirim permintaan"
+- extendedWaitUntil: { visible: "Permintaan terkirim", timeout: 30000 }
+- takeScreenshot: 07-terkirim
+- tapOn: "Lihat permintaan"
+- extendedWaitUntil: { visible: "Detail penjemputan", timeout: 15000 }
+- waitForAnimationToEnd
+- takeScreenshot: 08-detail
+- back

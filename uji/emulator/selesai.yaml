@@ -1,0 +1,9 @@
+appId: id.wasteintelligence.waste_intelligence
+---
+- extendedWaitUntil: { visible: "Selesaikan tugas", timeout: 20000 }
+- scrollUntilVisible: { element: "Berat \\(kg\\).*" }
+- tapOn: "Berat \\(kg\\).*"
+- inputText: "7.5"
+- hideKeyboard
+- takeScreenshot: 16-timbangan
+- tapOn: "Selesaikan tugas"

@@ -1,0 +1,30 @@
+# Render: New > Blueprint > pilih repo ini. Isi DATABASE_URL (PostgreSQL, misalnya Neon) dan SEED_ADMIN_PASSWORD saat diminta.
+services:
+  - type: web
+    name: waste-intelligence-ai
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./ai-engine/Dockerfile
+    dockerContext: ./ai-engine
+    healthCheckPath: /health
+    buildFilter: { paths: [ai-engine/**] }
+    envVars:
+      - { key: AI_ENGINE_KEY, generateValue: true }
+  - type: web
+    name: waste-intelligence
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    buildFilter: { paths: [backend/**, mobile/**, Dockerfile] }
+    envVars:
+      - { key: DATABASE_URL, sync: false }
+      - { key: SEED_ADMIN_PASSWORD, sync: false }
+      - { key: JWT_SECRET, generateValue: true }
+      - { key: DATA_KEY, generateValue: true }
+      - { key: AI_ENGINE_URL, fromService: { type: web, name: waste-intelligence-ai, envVarKey: RENDER_EXTERNAL_URL } }
+      - { key: AI_ENGINE_KEY, fromService: { type: web, name: waste-intelligence-ai, envVarKey: AI_ENGINE_KEY } }
+      - { key: NODE_OPTIONS, value: --max-old-space-size=300 }
+      - { key: APP_TIMEZONE, value: Asia/Makassar }

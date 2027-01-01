@@ -1,0 +1,8 @@
+appId: id.wasteintelligence.waste_intelligence
+---
+- extendedWaitUntil: { visible: "Saya sudah tiba", timeout: 20000 }
+- takeScreenshot: 14-menuju
+- tapOn: "Saya sudah tiba"
+- extendedWaitUntil: { visible: "Mulai mengangkut", timeout: 15000 }
+- scrollUntilVisible: { element: "Ambil foto" }
+- tapOn: "Ambil foto"

@@ -1,0 +1,31 @@
+# Semua layanan di satu komputer: docker compose up -d --build
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: app, POSTGRES_DB: app, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?isi POSTGRES_PASSWORD di .env}" }
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U app"], interval: 5s, retries: 20 }
+    restart: unless-stopped
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--maxmemory-policy", "noeviction"]
+    restart: unless-stopped
+  ai:
+    build: ./ai-engine
+    environment: { AI_ENGINE_KEY: "${AI_ENGINE_KEY:?isi AI_ENGINE_KEY di .env}", AI_THREADS: "2" }
+    healthcheck: { test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"], interval: 10s, retries: 12 }
+    restart: unless-stopped
+  app:
+    build: .
+    depends_on: { db: { condition: service_healthy }, redis: { condition: service_started } }
+    ports: ["3000:3000"]
+    env_file: [{ path: .env, required: false }]
+    environment:
+      DATABASE_URL: postgresql://app:${POSTGRES_PASSWORD}@db:5432/app
+      REDIS_URL: redis://redis:6379
+      AI_ENGINE_URL: http://ai:8000
+      AI_ENGINE_KEY: ${AI_ENGINE_KEY}
+      JWT_SECRET: ${JWT_SECRET:?isi JWT_SECRET di .env}
+      DATA_KEY: ${DATA_KEY:?isi DATA_KEY di .env}
+    restart: unless-stopped
+volumes: { db: {} }
