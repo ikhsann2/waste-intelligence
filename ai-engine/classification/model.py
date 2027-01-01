@@ -42,7 +42,7 @@ def session(path: str | os.PathLike, threads: int | None = None) -> ort.Inferenc
 
 
 def open_image(data: bytes) -> Image.Image:
-    im = Image.open(io.BytesIO(data))
+    im = Image.open(io.BytesIO(data), formats=('JPEG', 'PNG', 'WEBP'))
     if im.format not in ('JPEG', 'PNG', 'WEBP'):
         raise ValueError('Format foto harus JPG, PNG, atau WEBP')
     im.draft('RGB', (1280, 1280))

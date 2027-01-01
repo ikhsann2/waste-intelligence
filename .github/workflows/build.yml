@@ -120,9 +120,12 @@ jobs:
         with: { fetch-depth: 0 }
       - name: Celah yang sudah diketahui di pustaka server
         run: cd backend && npm audit --omit=dev --audit-level=moderate
+      # CVE-2026-137940 (Pillow) hanya mengenai modul ImageMath dan belum ada versi perbaikannya; langkah ini gagal bila ImageMath dipakai.
       - name: Celah di pustaka Python
         if: always()
-        run: pip install -q pip-audit && pip-audit -r ai-engine/requirements.txt
+        run: |
+          ! grep -rn ImageMath ai-engine --include=*.py
+          pip install -q pip-audit && pip-audit -r ai-engine/requirements.txt --ignore-vuln CVE-2026-137940
       - name: Rahasia yang tertinggal di kode dan riwayatnya
         if: always()
         run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest git /repo --redact --verbose

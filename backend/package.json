@@ -25,13 +25,13 @@
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@socket.io/redis-adapter": "^8.3.0",
-    "bullmq": "^5.30.0",
+    "bullmq": "^6.9.13",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
     "exceljs": "^4.4.0",
     "helmet": "^9.0.0",
     "ioredis": "^5.4.0",
-    "nodemailer": "^7.0.0",
+    "nodemailer": "^11.4.1",
     "pdfkit": "^0.17.2",
     "pg": "^8.23.1",
     "prisma": "^7.10.1",
@@ -61,6 +61,8 @@
     "effect": "^3.22.6",
     "mysql2": "^3.27.0",
     "unzipper": "^0.12.5",
-    "exceljs": { "uuid": "^11.1.1" }
+    "exceljs": {
+      "uuid": "^11.1.1"
+    }
   }
 }
