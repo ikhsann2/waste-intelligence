@@ -1,0 +1,21 @@
+name: Latih model AI
+
+on:
+  workflow_dispatch:
+  push:
+    paths: [ai-engine/training/**, .github/workflows/model.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  periksa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q datasets pillow
+      - run: python ai-engine/training/periksa_dataset.py TrashBusters/combined | tee isi-dataset.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: isi-dataset, path: isi-dataset.txt }
