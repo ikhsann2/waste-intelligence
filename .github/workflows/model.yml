@@ -3,19 +3,29 @@ name: Latih model AI
 on:
   workflow_dispatch:
   push:
-    paths: [ai-engine/training/**, .github/workflows/model.yml]
+    paths: [ai-engine/training/**, ai-engine/classification/**, .github/workflows/model.yml]
 
 permissions:
   contents: write
 
+concurrency: { group: model, cancel-in-progress: true }
+
 jobs:
-  periksa:
+  latih:
+    name: Latih, uji, dan terbitkan
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install -q datasets pillow
-      - run: python ai-engine/training/periksa_dataset.py TrashBusters/combined | tee isi-dataset.txt
-      - uses: actions/upload-artifact@v4
-        with: { name: isi-dataset, path: isi-dataset.txt }
+      - run: pip install -q datasets pillow numpy onnx onnxruntime tokenizers sympy && pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+      # Embedding foto disimpan supaya pelatihan ulang tidak perlu mengolah ribuan foto lagi.
+      - uses: actions/cache@v4
+        with: { path: "cache-*.npz", key: "embedding-v1-${{ hashFiles('ai-engine/training/latih.py') }}", restore-keys: embedding-v1- }
+      - run: python ai-engine/training/latih.py
+      - name: Terbitkan model
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release view model-ai -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create model-ai -R "$GITHUB_REPOSITORY" --prerelease --title "Model AI sampah" --notes "Berkas model untuk AI Engine. Hasil uji ada di laporan.json."
+          gh release upload model-ai hasil/* --clobber -R "$GITHUB_REPOSITORY"
