@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class AppColors {
   static const primary = Color(0xFF2E9D63), light = Color(0xFFA8E6B2), mint = Color(0xFFDDF7E5), soft = Color(0xFFF1FBF3), dark = Color(0xFF145A3A), tech = Color(0xFF43C98B);
@@ -27,7 +28,7 @@ ThemeData buildTheme() {
       headlineMedium: TextStyle(fontSize: 27, height: 1.2, fontWeight: FontWeight.w800, letterSpacing: -.6), headlineSmall: TextStyle(fontSize: 22, height: 1.25, fontWeight: FontWeight.w800, letterSpacing: -.4),
       titleLarge: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -.2), titleMedium: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700), bodyLarge: TextStyle(fontSize: 15.5, height: 1.5), bodyMedium: TextStyle(fontSize: 14.5, height: 1.45), labelLarge: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
     ).apply(bodyColor: AppColors.text, displayColor: AppColors.text),
-    appBarTheme: const AppBarTheme(backgroundColor: AppColors.background, foregroundColor: AppColors.text, surfaceTintColor: Colors.transparent, scrolledUnderElevation: 0, centerTitle: false, titleTextStyle: TextStyle(fontFamily: font, color: AppColors.text, fontSize: 19, fontWeight: FontWeight.w800, letterSpacing: -.3)),
+    appBarTheme: const AppBarTheme(systemOverlayStyle: SystemUiOverlayStyle(statusBarColor: Colors.transparent, statusBarIconBrightness: Brightness.dark, statusBarBrightness: Brightness.light, systemStatusBarContrastEnforced: false), backgroundColor: AppColors.background, foregroundColor: AppColors.text, surfaceTintColor: Colors.transparent, scrolledUnderElevation: 0, centerTitle: false, titleTextStyle: TextStyle(fontFamily: font, color: AppColors.text, fontSize: 19, fontWeight: FontWeight.w800, letterSpacing: -.3)),
     filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(minimumSize: const Size(64, 50), shape: shape, textStyle: const TextStyle(fontFamily: font, fontSize: 15, fontWeight: FontWeight.w700))),
     outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(minimumSize: const Size(64, 50), shape: shape, side: const BorderSide(color: Color(0xFFB9D3C3)), foregroundColor: AppColors.dark, textStyle: const TextStyle(fontFamily: font, fontSize: 15, fontWeight: FontWeight.w700))),
     textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: AppColors.action, textStyle: const TextStyle(fontFamily: font, fontWeight: FontWeight.w700))),

@@ -92,7 +92,7 @@ jobs:
       # Kode yang sama, tetapi menghubungi server uji di emulator.
       - name: Bangun APK untuk emulator
         working-directory: mobile
-        run: flutter build apk --release --target-platform android-x64 --dart-define=API_URL=http://localhost:3000 && cp build/app/outputs/flutter-apk/app-release.apk ../uji.apk
+        run: flutter build apk --release --target-platform android-x64 --dart-define=API_URL=http://localhost:3000 --dart-define=CATAT_GALAT=true && cp build/app/outputs/flutter-apk/app-release.apk ../uji.apk
       - uses: actions/upload-artifact@v4
         with: { name: apk-uji, path: uji.apk, retention-days: 3 }
       - run: flutter build web --release --no-web-resources-cdn

@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/format.dart';
@@ -87,12 +88,14 @@ class BusyButton extends StatefulWidget {
   final IconData? icon;
   final bool outlined, danger, enabled;
   @override
-  State<BusyButton> createState() => _BusyButtonState();
+  State<BusyButton> createState() => BusyButtonState();
 }
 
-class _BusyButtonState extends State<BusyButton> {
+class BusyButtonState extends State<BusyButton> {
   bool _busy = false;
-  Future<void> _run() async {
+  /// Dipakai tombol dan tombol Enter di kolom terakhir.
+  Future<void> run() async {
+    if (_busy || !widget.enabled) return;
     setState(() => _busy = true);
     try {
       await widget.onPressed();
@@ -105,7 +108,7 @@ class _BusyButtonState extends State<BusyButton> {
   @override
   Widget build(BuildContext context) {
     final child = AnimatedSwitcher(duration: const Duration(milliseconds: 180), child: _busy ? const SizedBox(key: ValueKey(1), width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white)) : Row(key: const ValueKey(0), mainAxisSize: MainAxisSize.min, children: [if (widget.icon != null) ...[Icon(widget.icon, size: 20), const Gap(8)], Flexible(child: Text(widget.label, textAlign: TextAlign.center))]));
-    final tap = _busy || !widget.enabled ? null : _run;
+    final tap = _busy || !widget.enabled ? null : run;
     if (widget.outlined) return OutlinedButton(onPressed: tap, style: widget.danger ? OutlinedButton.styleFrom(foregroundColor: AppColors.danger, side: const BorderSide(color: Color(0xFFE7B9B5))) : null, child: _busy ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4)) : child);
     return FilledButton(onPressed: tap, style: _busy ? FilledButton.styleFrom(disabledBackgroundColor: AppColors.action, disabledForegroundColor: Colors.white) : widget.danger ? FilledButton.styleFrom(backgroundColor: AppColors.danger) : null, child: child);
   }
@@ -206,11 +209,21 @@ class Hero1 extends StatelessWidget {
   final Widget child;
   final EdgeInsets padding;
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => LightStatusBar(child: Container(
         decoration: const BoxDecoration(borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)), gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.dark, Color(0xFF1F7F4D)])), clipBehavior: Clip.antiAlias,
         child: CustomPaint(painter: const ContourPainter(), child: SafeArea(bottom: false, child: Padding(padding: padding, child: DefaultTextStyle.merge(style: const TextStyle(color: Colors.white), child: child)))),
-      );
+      ));
 }
+
+/// Ikon baterai dan jam menjadi putih di atas latar gelap.
+class LightStatusBar extends StatelessWidget {
+  const LightStatusBar({super.key, required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(value: statusBar(dark: true), child: child);
+}
+
+SystemUiOverlayStyle statusBar({bool dark = false}) => SystemUiOverlayStyle(statusBarColor: Colors.transparent, systemStatusBarContrastEnforced: false, statusBarIconBrightness: dark ? Brightness.light : Brightness.dark, statusBarBrightness: dark ? Brightness.dark : Brightness.light, systemNavigationBarColor: Colors.transparent, systemNavigationBarContrastEnforced: false, systemNavigationBarIconBrightness: Brightness.dark);
 
 /// Wadah sampah menurut kategori. Tutupnya terbuka saat dipilih.
 class BinIcon extends StatelessWidget {

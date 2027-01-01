@@ -17,6 +17,7 @@ export const DETAIL = {
   assignment: { include: { employee: { include: { user: { include: { profile: true } }, location: true } }, vehicle: true } }, logs: { orderBy: [{ at: 'asc' }, { createdAt: 'asc' }] }, classification: { select: { id: true, itemCode: true, correctedItem: true, confidence: true, status: true, correctedCategory: true } },
 } satisfies Prisma.PickupRequestInclude;
 export type Detail = Prisma.PickupRequestGetPayload<{ include: typeof DETAIL }>;
+const longDate = (d: Date) => new Intl.DateTimeFormat('id-ID', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }).format(d);
 const day = (d: Date | null) => d?.toISOString().slice(0, 10) ?? null;
 
 export interface NewPickup {
@@ -148,7 +149,7 @@ export class PickupService {
   }
 
   private async tell(by: AuthUser, p: Detail, old: Detail) {
-    const when = p.scheduledDate ? `${day(p.scheduledDate)} pukul ${p.scheduledTime}` : '', why = p.statusNote ? ` ${p.statusNote}` : '';
+    const when = p.scheduledDate ? `${longDate(p.scheduledDate)} pukul ${p.scheduledTime}` : '', why = p.statusNote ? ` ${p.statusNote}` : '';
     const citizen: Partial<Record<PickupStatus, [string, string]>> = {
       DISETUJUI: ['Permintaan disetujui', `${p.code} dijadwalkan ${when}.`], DITUGASKAN: ['Petugas ditugaskan', `${p.assignment?.employee.user.profile?.fullName ?? 'Petugas'} akan mengambil sampah Anda ${when}.`],
       MENUJU_LOKASI: ['Petugas menuju lokasi', `Siapkan sampah untuk ${p.code}.`], TIBA: ['Petugas sudah tiba', `Petugas ada di lokasi ${p.code}.`], SELESAI: ['Pengangkutan selesai', `${p.code} sudah diangkut. Beri nilai untuk petugas.`],

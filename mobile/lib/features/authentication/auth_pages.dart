@@ -27,14 +27,14 @@ class AuthFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 900;
-    final brand = Container(
+    final brand = LightStatusBar(child: Container(
       decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.dark, Color(0xFF1F7F4D)])),
       child: CustomPaint(painter: const ContourPainter(), child: SafeArea(bottom: false, child: Padding(padding: EdgeInsets.fromLTRB(24, wide ? 40 : 18, 24, wide ? 40 : 54), child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: wide ? MainAxisAlignment.center : MainAxisAlignment.start, mainAxisSize: wide ? MainAxisSize.max : MainAxisSize.min, children: [
         if (back && !wide) IconButton(tooltip: 'Kembali', padding: EdgeInsets.zero, alignment: Alignment.centerLeft, onPressed: () => context.canPop() ? context.pop() : context.go('/login'), icon: const Icon(Icons.arrow_back, color: Colors.white)),
         Row(children: [Logo(size: wide ? 84 : 46, onDark: true), const Gap(12), Flexible(child: FittedBox(child: Wordmark(size: wide ? 34 : 21, onDark: true)))]),
         if (wide) const Padding(padding: EdgeInsets.only(top: 18), child: Text('Smarter Waste. Cleaner Future.', style: TextStyle(color: AppColors.mint, fontSize: 18))),
       ])))),
-    );
+    ));
     final form = Container(
       decoration: BoxDecoration(color: AppColors.background, borderRadius: wide ? null : const BorderRadius.vertical(top: Radius.circular(28))),
       padding: const EdgeInsets.fromLTRB(24, 28, 24, 32), alignment: wide ? Alignment.center : Alignment.topCenter,
@@ -46,10 +46,11 @@ class AuthFrame extends StatelessWidget {
 }
 
 class PasswordField extends StatefulWidget {
-  const PasswordField(this.label, this.controller, {super.key, this.isNew = false, this.validator});
+  const PasswordField(this.label, this.controller, {super.key, this.isNew = false, this.validator, this.onSubmitted});
   final String label;
   final TextEditingController controller;
   final bool isNew;
+  final VoidCallback? onSubmitted;
   final String? Function(String)? validator;
   @override
   State<PasswordField> createState() => _PasswordFieldState();
@@ -59,7 +60,7 @@ class _PasswordFieldState extends State<PasswordField> {
   bool _hide = true;
   @override
   Widget build(BuildContext context) => Padding(padding: const EdgeInsets.only(bottom: 14), child: TextFormField(
-        controller: widget.controller, obscureText: _hide, autofillHints: [widget.isNew ? AutofillHints.newPassword : AutofillHints.password], autovalidateMode: AutovalidateMode.onUserInteraction,
+        controller: widget.controller, obscureText: _hide, textInputAction: widget.onSubmitted == null ? null : TextInputAction.go, onFieldSubmitted: (_) => widget.onSubmitted?.call(), autofillHints: [widget.isNew ? AutofillHints.newPassword : AutofillHints.password], autovalidateMode: AutovalidateMode.onUserInteraction,
         validator: (v) => (widget.validator ?? (widget.isNew ? minLength(10, 'Minimal 10 karakter') : wajib))(v ?? ''),
         decoration: InputDecoration(labelText: widget.label, helperText: widget.isNew ? 'Minimal 10 karakter' : null, suffixIcon: IconButton(tooltip: _hide ? 'Tampilkan kata sandi' : 'Sembunyikan kata sandi', icon: Icon(_hide ? Icons.visibility_outlined : Icons.visibility_off_outlined), onPressed: () => setState(() => _hide = !_hide))),
       ));
@@ -72,7 +73,7 @@ class LoginPage extends ConsumerStatefulWidget {
 }
 
 class _LoginPageState extends ConsumerState<LoginPage> {
-  final _form = GlobalKey<FormState>(), _email = TextEditingController(), _pass = TextEditingController();
+  final _form = GlobalKey<FormState>(), _button = GlobalKey<BusyButtonState>(), _email = TextEditingController(), _pass = TextEditingController();
   late final _server = TextEditingController(text: ref.read(apiProvider).server);
   @override
   void dispose() {
@@ -97,9 +98,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   Widget build(BuildContext context) => AuthFrame(back: false, title: 'Masuk', subtitle: 'Satu aplikasi untuk warga, petugas, dan pengelola.', children: [
         AutofillGroup(child: Form(key: _form, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (AppConfig.defaultServer.isEmpty) Field('Alamat server', _server, hint: 'Contoh: https://nama-aplikasi.com', type: TextInputType.url, validator: wajib),
-          Field('Email atau nomor telepon', _email, type: TextInputType.emailAddress, autofill: const [AutofillHints.username], validator: wajib), PasswordField('Kata sandi', _pass),
+          Field('Email atau nomor telepon', _email, type: TextInputType.emailAddress, autofill: const [AutofillHints.username], validator: wajib), PasswordField('Kata sandi', _pass, onSubmitted: () => _button.currentState?.run()),
           Align(alignment: Alignment.centerRight, child: TextButton(onPressed: () => context.push('/forgot'), child: const Text('Lupa kata sandi?'))), const Gap(6),
-          BusyButton('Masuk', _login),
+          BusyButton('Masuk', _login, key: _button),
         ]))),
         const Gap(12), OutlinedButton(onPressed: () => context.push('/register'), child: const Text('Daftar sebagai warga')), const Gap(4), TextButton(onPressed: () => context.push('/invitation'), child: const Text('Punya kode undangan pengelola?')),
       ]);

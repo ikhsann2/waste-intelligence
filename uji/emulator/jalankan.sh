@@ -5,7 +5,7 @@ cd "$(dirname "$0")"; OUT=${OUT:-/tmp/hasil}; mkdir -p "$OUT"; export MAESTRO_CL
 APP=id.wasteintelligence.waste_intelligence
 shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
 screen() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml 2>/dev/null; }
-fail() { echo "GAGAL: $1"; shot gagal; screen | grep -oE '(text|content-desc)="[^"]+"' | sort -u | head -40; adb logcat -d > "$OUT/logcat.txt"; grep -E 'flutter :|FATAL|AndroidRuntime' "$OUT/logcat.txt" | tail -25; exit 1; }
+fail() { echo "GAGAL: $1"; shot gagal; screen | grep -oE '(text|content-desc)="[^"]+"' | sort -u | head -40; adb logcat -d > "$OUT/logcat.txt"; grep -E 'flutter :|FATAL' "$OUT/logcat.txt" | cut -c1-240 | tail -60; exit 1; }
 flow() { (cd "$OUT" && maestro test --no-ansi "$OLDPWD/$1" "${@:2}") || fail "$1"; }
 until_text() { local end=$((SECONDS + $2)); while [ $SECONDS -lt $end ]; do screen | grep -qE "$1" && { echo "OK: $1"; return 0; }; sleep 1; done; fail "tidak muncul: $1"; }
 # Menekan tombol di aplikasi kamera bawaan emulator.
@@ -41,4 +41,5 @@ adb shell input keyevent BACK; sleep 3; shot 18-setelah-sinkron
 adb root >/dev/null; sleep 4; adb wait-for-device
 for x in kata-sandi-uji 'Warga Uji' 'Petugas Uji' refreshToken 'Jalan Uji'; do [ -z "$(adb shell "grep -rl '$x' /data/data/$APP 2>/dev/null")" ] || fail "tersimpan tanpa enkripsi: $x"; done; echo 'OK: penyimpanan terenkripsi'
 adb logcat -d > "$OUT/logcat.txt"; grep -E "FATAL EXCEPTION" -A3 "$OUT/logcat.txt" | grep -q $APP && fail crash
+if grep -q 'GALAT ' "$OUT/logcat.txt"; then grep -A14 'flutter : GALAT' "$OUT/logcat.txt" | cut -c1-240 | head -60; fail 'ada galat di aplikasi'; fi
 echo SEMUA LULUS

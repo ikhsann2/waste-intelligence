@@ -14,7 +14,7 @@ appId: id.wasteintelligence.waste_intelligence
 - inputText: "kata-sandi-uji-1"
 - hideKeyboard
 - tapOn: { text: "Masuk", index: 1 }
-- extendedWaitUntil: { visible: "Berikutnya", timeout: 30000 }
+- extendedWaitUntil: { visible: "Mulai tugas", timeout: 30000 }
 - waitForAnimationToEnd
 - takeScreenshot: 10-beranda-petugas
 - tapOn: "Mulai tugas"
