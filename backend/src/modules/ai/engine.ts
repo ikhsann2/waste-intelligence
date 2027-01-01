@@ -16,7 +16,15 @@ export class AiEngine {
   private async call<T>(path: string, init: RequestInit, timeout: number): Promise<T> {
     if (!this.url) throw new ServiceUnavailableException('AI Engine belum dipasang. Pilih kategori secara manual');
     let r: Response;
-    try { r = await fetch(this.url + path, { ...init, headers: { ...init.headers, 'x-engine-key': this.key }, signal: AbortSignal.timeout(timeout) }); } catch (e) {
+    const signal = AbortSignal.timeout(timeout), send = () => fetch(this.url + path, { ...init, headers: { ...init.headers, 'x-engine-key': this.key }, signal });
+    try {
+      // Layanan yang sedang bangun menolak sambungan atau menjawab 502/503 selama beberapa detik.
+      for (let i = 0; ; i++) {
+        const last = i >= 8 || signal.aborted;
+        try { r = await send(); if (last || ![502, 503, 504].includes(r.status)) break; } catch (e) { if (last || signal.aborted) throw e; }
+        await new Promise((ok) => setTimeout(ok, 3_000));
+      }
+    } catch (e) {
       this.log.warn(`${path}: ${(e as Error).message}`);
       throw new ServiceUnavailableException('AI sedang bersiap. Coba lagi sebentar, atau pilih kategori secara manual');
     }

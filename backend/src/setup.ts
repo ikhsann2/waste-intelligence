@@ -3,6 +3,7 @@ import { BaseExceptionFilter, HttpAdapterHost } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import type { NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
+import { activity } from './common/activity';
 
 /** Kesalahan database yang wajar diterjemahkan menjadi jawaban HTTP yang jelas; sisanya tidak membocorkan rincian. */
 @Catch()
@@ -23,7 +24,7 @@ export function configure(app: NestExpressApplication) {
       fontSrc: ["'self'", 'data:', 'https://fonts.gstatic.com'], connectSrc: ["'self'", 'https://fonts.gstatic.com', 'blob:', 'data:', tile], objectSrc: ["'none'"], frameAncestors: ["'none'"], baseUri: ["'self'"], formAction: ["'self'"],
     } },
   }));
-  app.use('/api', (_q: Request, r: Response, next: NextFunction) => { r.setHeader('Cache-Control', 'no-store'); next(); });
+  app.use('/api', (_q: Request, r: Response, next: NextFunction) => { activity.touch(); r.setHeader('Cache-Control', 'no-store'); next(); });
   app.setGlobalPrefix('api');
   if (process.env.CORS_ORIGIN) app.enableCors({ origin: process.env.CORS_ORIGIN.split(',') });
   app.useGlobalPipes(new ValidationPipe({

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Injectable, Logger, NotFoundException, Param, Put } from '@nestjs/common';
+import { Body, Controller, Get, Injectable, Logger, NotFoundException, OnApplicationBootstrap, Param, Put } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Cron } from '@nestjs/schedule';
 import { RoleCode } from '@prisma/client';
@@ -8,6 +8,7 @@ import { PERMISSIONS, ROLE_NAMES } from '../../common/permissions';
 import { PrismaService } from '../../common/prisma.service';
 import { JobQueue } from '../../common/queue';
 import { DAY, dbDate, localDate, MINUTE } from '../../common/time';
+import { activity } from '../../common/activity';
 import { AiEngine } from '../ai/engine';
 import { AssistantService } from '../ai/assistant';
 import { AuditService } from '../audit/audit';
@@ -31,10 +32,13 @@ export class SettingsService {
 
 /** Pekerjaan berkala: pengingat keterlambatan dan penghapusan data yang sudah lewat masa simpannya. */
 @Injectable()
-export class MaintenanceJob {
+export class MaintenanceJob implements OnApplicationBootstrap {
   private log = new Logger('Berkala');
   constructor(private db: PrismaService, private notes: NotificationService, private files: FileService, private settings: SettingsService) {}
+  /** Server yang baru bangun langsung mengejar pemeriksaan yang terlewat. */
+  onApplicationBootstrap() { if (activity.serverless) setTimeout(() => void this.watch(), 5_000).unref(); }
   @Cron('*/10 * * * *') async watch() {
+    if (activity.quiet()) return;
     try {
       const today = localDate(), idle = new Date(Date.now() - 45 * MINUTE);
       for (const p of await this.db.pickupRequest.findMany({ where: { status: { in: ['DITUGASKAN', ...ON_DUTY] }, scheduledDate: { lt: dbDate(today) } }, select: { id: true, code: true, orgId: true }, take: 200 })) await this.notes.send(await this.notes.staff(p.orgId, 'pickup.manage'), { title: 'Tugas terlambat', body: `${p.code} melewati tanggal jadwalnya.`, kind: 'PICKUP', refId: p.id, dedupe: `telat:${p.id}:${today}` });
