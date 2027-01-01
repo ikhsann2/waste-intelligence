@@ -127,7 +127,7 @@ def hf(name, split, label, keep=None, limit=None, revision=None, config=None):
     from datasets import load_dataset
     for n in range(4):
         try:
-            d = load_dataset(name, config, split=split, revision=revision); break
+            d = load_dataset('parquet', data_files=f'hf://datasets/{name}@refs%2Fconvert%2Fparquet/{config}/{split}/*.parquet', split='train') if config else load_dataset(name, split=split, revision=revision); break
         except Exception as e:  # batas unduhan Hugging Face: tunggu lalu lanjutkan
             if n == 3: raise
             print('coba lagi', name, str(e)[:120], flush=True); time.sleep(90 * (n + 1))
@@ -176,7 +176,7 @@ SEEN, UNSEEN = {'English springer', 'church', 'French horn', 'gas pump', 'golf b
 NONE = {**{x: ['bukan_sampah'] for x in SEEN | UNSEEN}, 'foto': ['bukan_sampah']}
 # Ruangan: kesalahan yang paling sering terjadi saat orang mencoba kamera di dalam rumah.
 ROOMS_TEST = {'livingroom', 'computerroom', 'classroom', 'corridor', 'bathroom', 'restaurant', 'library', 'hospitalroom', 'garage', 'lobby'}
-def rooms(split, n): return hf('keremberke/indoor-scene-classification', split, 'labels', None, n, 'refs/convert/parquet', 'full')
+def rooms(split, n): return hf('keremberke/indoor-scene-classification', split, 'labels', None, n, config='full')
 def room_split():
     e, lab = cached('ruangan', lambda: rooms('train', 45)); base = lambda x: x.lower().replace('_', '').replace(' ', '')
     t = np.array([base(x) in ROOMS_TEST for x in lab]); print('ruangan latih/uji:', (~t).sum(), t.sum(), sorted({x for x, k in zip(lab, t) if k})); assert t.sum() > 200
