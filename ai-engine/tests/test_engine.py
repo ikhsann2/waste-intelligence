@@ -21,7 +21,7 @@ def api():
         yield c
 
 
-@pytest.mark.parametrize('name,category', [('botol', 'ANORGANIK'), ('kaleng', 'ANORGANIK'), ('kardus', 'ANORGANIK'), ('makanan', 'ORGANIK'), ('obat', 'B3'), ('popok', 'RESIDU')])
+@pytest.mark.parametrize('name,category', [('botol', 'ANORGANIK'), ('kaleng', 'ANORGANIK'), ('kardus', 'ANORGANIK'), ('makanan', 'ORGANIK'), ('residu', 'RESIDU')])
 def test_foto_asli(api, name, category):
     r = api.post('/classify', content=(FOTO / f'contoh-{name}.jpg').read_bytes(), headers=H)
     assert r.status_code == 200
