@@ -15,7 +15,7 @@ adb wait-for-device; adb logcat -G 8M; adb logcat -c; adb reverse tcp:3000 tcp:3
 adb shell settings put global hide_error_dialogs 1; adb shell cmd location set-location-enabled true; sleep 12
 adb install -r "$APK" || fail pasang
 adb shell screenrecord --time-limit 8 --size 540x1200 /sdcard/buka.mp4 & sleep 1.5; adb shell am start -W -n $APP/.MainActivity >/dev/null; wait $!; adb pull /sdcard/buka.mp4 "$OUT/" >/dev/null; ffmpeg -v error -y -i "$OUT/buka.mp4" -vf fps=3 "$OUT/buka-%02d.png"
-(while true; do adb emu geo fix 119.4105 -5.1563 >/dev/null; sleep 1; adb emu geo fix 119.4109 -5.1561 >/dev/null; sleep 1; done) >/dev/null 2>&1 & GEO=$!; trap 'kill $GEO' EXIT
+(while true; do adb emu geo fix 119.4105 -5.1563 >/dev/null; sleep 1; adb emu geo fix 119.4109 -5.1561 >/dev/null; sleep 1; done) >/dev/null 2>&1 & GEO=$!; trap 'kill $GEO; find ~/.maestro -name "*.png" -exec cp {} "$OUT" \;' EXIT
 flow warga.yaml
 adb shell am force-stop com.android.camera2; X=$(screen)
 (cd "$OUT" && printf 'appId: %s\n---\n- tapOn: "Scan AI"\n- extendedWaitUntil: { visible: "Ambil foto", timeout: 20000 }\n- waitForAnimationToEnd: { timeout: 3000 }\n- takeScreenshot: 04-pindai\n- tapOn: "Ambil foto"\n' $APP > pindai.yaml && maestro test --no-ansi pindai.yaml) || fail pindai

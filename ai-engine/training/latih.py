@@ -7,6 +7,8 @@ Dataset (diunduh saat latihan, tidak disimpan di repo):
   4w4kt/waste-dataset-image  lisensi tidak dinyatakan, HANYA untuk menguji lampu dan elektronik
   frgfm/imagenette (Apache-2.0) dan jxie/flickr8k  foto sehari-hari yang bukan sampah. Empat jenis benda imagenette
                          sengaja tidak ikut dilatih, supaya penolakannya diuji pada hal yang belum pernah dilihat
+  keremberke/indoor-scene-classification (MIT Indoor Scenes, MIT)  foto ruangan tanpa sampah. Sepuluh jenis ruangan
+                         tidak ikut dilatih dan dipakai untuk menguji
 """
 import collections, hashlib, io, json, pathlib, random, sys, time, urllib.request, zipfile
 from concurrent.futures import ThreadPoolExecutor
@@ -121,11 +123,11 @@ def everyday(split, n):
     return embed(r['image'] for _, r in zip(range(n), d)), ['foto'] * n
 
 
-def hf(name, split, label, keep=None, limit=None, revision=None):
+def hf(name, split, label, keep=None, limit=None, revision=None, config=None):
     from datasets import load_dataset
     for n in range(4):
         try:
-            d = load_dataset(name, split=split, revision=revision); break
+            d = load_dataset(name, config, split=split, revision=revision); break
         except Exception as e:  # batas unduhan Hugging Face: tunggu lalu lanjutkan
             if n == 3: raise
             print('coba lagi', name, str(e)[:120], flush=True); time.sleep(90 * (n + 1))
@@ -172,8 +174,16 @@ split_add(e, mask(lab, {'paper towel': ['tisu_kotor']}), 'recycling-dataset')
 
 SEEN, UNSEEN = {'English springer', 'church', 'French horn', 'gas pump', 'golf ball'}, {'tench', 'garbage truck', 'parachute', 'chain saw'}
 NONE = {**{x: ['bukan_sampah'] for x in SEEN | UNSEEN}, 'foto': ['bukan_sampah']}
-for fn, key in ((lambda: hf('frgfm/imagenette', 'train', 'label', SEEN, 160), 'bukan-a'), (lambda: everyday('train', 1100), 'bukan-b')):
-    e, lab = cached(key, fn); print(key, collections.Counter(lab)); cut = int(.85 * len(e)); r = np.random.permutation(len(e))
+# Ruangan: kesalahan yang paling sering terjadi saat orang mencoba kamera di dalam rumah.
+ROOMS_TEST = {'livingroom', 'computerroom', 'classroom', 'corridor', 'bathroom', 'restaurant', 'library', 'hospitalroom', 'garage', 'lobby'}
+def rooms(split, n): return hf('keremberke/indoor-scene-classification', split, 'labels', None, n, 'refs/convert/parquet', 'full')
+def room_split():
+    e, lab = cached('ruangan', lambda: rooms('train', 45)); base = lambda x: x.lower().replace('_', '').replace(' ', '')
+    t = np.array([base(x) in ROOMS_TEST for x in lab]); print('ruangan latih/uji:', (~t).sum(), t.sum(), sorted({x for x, k in zip(lab, t) if k})); assert t.sum() > 200
+    return e[~t], e[t]
+room_train, room_test = room_split()
+for fn, key in ((lambda: hf('frgfm/imagenette', 'train', 'label', SEEN, 160), 'bukan-a'), (lambda: everyday('train', 1100), 'bukan-b'), (None, 'ruangan-latih')):
+    e, lab = cached(key, fn) if fn else (room_train, ['foto'] * len(room_train)); print(key, collections.Counter(lab)); cut = int(.85 * len(e)); r = np.random.permutation(len(e))
     parts['train'].append((e[r[:cut]], mask(lab, NONE)[r[:cut]], 'bukan sampah')); parts['val'].append((e[r[cut:]], mask(lab, NONE)[r[cut:]], 'bukan sampah'))
 X = {k: np.concatenate([p[0] for p in v]) for k, v in parts.items()}
 Y = {k: np.concatenate([p[1] for p in v]) for k, v in parts.items()}
@@ -264,6 +274,8 @@ rep['zeroShot'] = {n: {'n': int((lab == n).sum()), 'recognised': round(float(np.
 rep['notWaste'] = {}
 for name, key, fn in (('foto sehari-hari', 'uji-b', lambda: everyday('test', 400)), ('benda yang belum pernah dilihat', 'uji-a', lambda: hf('frgfm/imagenette', 'validation', 'label', UNSEEN, 90))):
     e, lab = cached(key, fn); d = head.decide(e); rep['notWaste'][name] = {'n': len(d), 'rejected': round(float(np.mean([x['status'] == 'BUKAN_SAMPAH' for x in d])), 4), 'wronglyConfident': round(float(np.mean([x['status'] == 'DIKENALI' for x in d])), 4)}
+
+d = head.decide(room_test); rep['notWaste']['jenis ruangan yang belum pernah dilihat'] = {'n': len(d), 'rejected': round(float(np.mean([x['status'] == 'BUKAN_SAMPAH' for x in d])), 4), 'wronglyConfident': round(float(np.mean([x['status'] == 'DIKENALI' for x in d])), 4)}
 
 # Pencahayaan dan sampah campuran: foto asli diolah ulang.
 from datasets import load_dataset  # noqa: E402
