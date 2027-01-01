@@ -1,0 +1,979 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum OrgType {
+  PENGELOLA
+  PEMERINTAH
+  BANK_SAMPAH
+  SEKOLAH
+  PERUMAHAN
+  PERUSAHAAN
+}
+
+enum RoleCode {
+  SUPER_ADMIN
+  ADMIN
+  GOVERNMENT
+  BANK_OPERATOR
+  WORKER
+  CITIZEN
+}
+
+enum CategoryCode {
+  ORGANIK
+  ANORGANIK
+  RESIDU
+  B3
+}
+
+enum ServiceType {
+  RUMAH_TANGGA
+  ORGANIK
+  ANORGANIK
+  DAUR_ULANG
+  JUMLAH_BESAR
+  SAMPAH_LIAR
+  KHUSUS
+}
+
+enum PickupStatus {
+  MENUNGGU
+  DISETUJUI
+  DITUGASKAN
+  MENUJU_LOKASI
+  TIBA
+  PROSES
+  SELESAI
+  GAGAL
+  JADWAL_ULANG
+  DIBATALKAN
+  DITOLAK
+}
+
+enum ReportStatus {
+  BARU
+  TERVERIFIKASI
+  DITUGASKAN
+  DITANGANI
+  SELESAI
+  DITOLAK
+}
+
+enum ReportKind {
+  MENUMPUK
+  LIAR
+  PEMBUANGAN_ILEGAL
+  TEMPAT_PENUH
+  SUNGAI
+  FASILITAS_UMUM
+  LAINNYA
+}
+
+enum ImageKind {
+  PERMINTAAN
+  SEBELUM
+  SESUDAH
+  KENDALA
+}
+
+enum FacilityType {
+  TPA
+  TPS
+  TPS3R
+  PUSAT_DAUR_ULANG
+  KOMPOS
+  PENERIMA_B3
+}
+
+enum DepositStatus {
+  DIAJUKAN
+  DITERIMA
+  DITOLAK
+  DIBATALKAN
+}
+
+enum RecommendationStatus {
+  DIUSULKAN
+  DITERIMA
+  DITOLAK
+}
+
+// ---------- Pengguna ----------
+model User {
+  id              String    @id @default(uuid()) @db.Uuid
+  email           String    @unique
+  phone           String?   @unique
+  passwordHash    String    @map("password_hash")
+  active          Boolean   @default(true)
+  mustChangePass  Boolean   @default(false) @map("must_change_pass")
+  emailVerifiedAt DateTime? @map("email_verified_at") @db.Timestamptz
+  failedLogins    Int       @default(0) @map("failed_logins")
+  lockedUntil     DateTime? @map("locked_until") @db.Timestamptz
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt       DateTime? @map("deleted_at") @db.Timestamptz
+
+  profile       UserProfile?
+  role          UserRole?
+  membership    OrganizationMember?
+  addresses     UserAddress[]
+  sessions      UserSession[]
+  codes         VerificationCode[]
+  employee      Employee?
+  pickups       PickupRequest[]
+  reports       WasteReport[]
+  notifications Notification[]
+  preferences   NotificationPreference?
+  devices       DeviceToken[]
+  consents      ConsentRecord[]
+  bankAccounts  WasteBankCustomer[]
+  scans         WasteClassification[]
+
+  @@index([createdAt])
+  @@map("users")
+}
+
+model UserProfile {
+  userId    String   @id @map("user_id") @db.Uuid
+  fullName  String   @map("full_name")
+  photoId   String?  @map("photo_id") @db.Uuid
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_profiles")
+}
+
+model Role {
+  code        RoleCode         @id
+  name        String
+  permissions RolePermission[]
+  users       UserRole[]
+
+  @@map("roles")
+}
+
+model Permission {
+  code  String           @id
+  name  String
+  roles RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleCode       RoleCode   @map("role_code")
+  permissionCode String     @map("permission_code")
+  role           Role       @relation(fields: [roleCode], references: [code], onDelete: Cascade)
+  permission     Permission @relation(fields: [permissionCode], references: [code], onDelete: Cascade)
+
+  @@id([roleCode, permissionCode])
+  @@map("role_permissions")
+}
+
+/// Satu akun satu peran: hak akses tidak pernah bercampur.
+model UserRole {
+  userId   String   @id @map("user_id") @db.Uuid
+  roleCode RoleCode @map("role_code")
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role     Role     @relation(fields: [roleCode], references: [code])
+
+  @@index([roleCode])
+  @@map("user_roles")
+}
+
+model UserSession {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  tokenHash  String    @map("token_hash")
+  prevHash   String?   @map("prev_hash")
+  device     String?
+  lastUsedAt DateTime  @default(now()) @map("last_used_at") @db.Timestamptz
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz
+  revokedAt  DateTime? @map("revoked_at") @db.Timestamptz
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("user_sessions")
+}
+
+model VerificationCode {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  purpose   String
+  codeHash  String    @map("code_hash")
+  attempts  Int       @default(0)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz
+  usedAt    DateTime? @map("used_at") @db.Timestamptz
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose])
+  @@map("verification_codes")
+}
+
+/// Undangan untuk admin, petugas, pengelola bank sampah, dan pemerintah.
+model Invitation {
+  id         String    @id @default(uuid()) @db.Uuid
+  email      String
+  roleCode   RoleCode  @map("role_code")
+  orgId      String    @map("org_id") @db.Uuid
+  wasteBankId String?  @map("waste_bank_id") @db.Uuid
+  codeHash   String    @map("code_hash")
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz
+  acceptedAt DateTime? @map("accepted_at") @db.Timestamptz
+  createdBy  String    @map("created_by") @db.Uuid
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  org        Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([email])
+  @@map("invitations")
+}
+
+model UserAddress {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  label     String    @default("Rumah")
+  street    String
+  villageId String    @map("village_id")
+  lat       Float?
+  lng       Float?
+  isPrimary Boolean   @default(false) @map("is_primary")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  village   Village   @relation(fields: [villageId], references: [code])
+
+  @@index([userId])
+  @@map("user_addresses")
+}
+
+// ---------- Organisasi dan wilayah ----------
+model Organization {
+  id         String    @id @default(uuid()) @db.Uuid
+  name       String
+  type       OrgType
+  parentId   String?   @map("parent_id") @db.Uuid
+  phone      String?
+  address    String?
+  active     Boolean   @default(true)
+  /// Aturan pengangkutan: batas pembatalan, jam layanan, jarak minimal hari, dan lain-lain.
+  policy     Json      @default("{}")
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt  DateTime? @map("deleted_at") @db.Timestamptz
+  parent     Organization?  @relation("OrgTree", fields: [parentId], references: [id])
+  children   Organization[] @relation("OrgTree")
+  members    OrganizationMember[]
+  areas      ServiceArea[]
+  facilities WasteFacility[]
+  banks      WasteBank[]
+  pickups    PickupRequest[]
+  schedules  PickupSchedule[]
+  reports    WasteReport[]
+  employees  Employee[]
+  vehicles   Vehicle[]
+  recommendations AiRecommendation[]
+  invitations Invitation[]
+
+  @@unique([name, type])
+  @@index([parentId])
+  @@map("organizations")
+}
+
+model OrganizationMember {
+  userId   String       @id @map("user_id") @db.Uuid
+  orgId    String       @map("org_id") @db.Uuid
+  joinedAt DateTime     @default(now()) @map("joined_at") @db.Timestamptz
+  user     User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  org      Organization @relation(fields: [orgId], references: [id])
+
+  @@index([orgId])
+  @@map("organization_members")
+}
+
+/// Kode wilayah Kemendagri: 73.71 / 73.71.01 / 73.71.01.1001
+model Region {
+  code      String     @id
+  name      String
+  province  String
+  active    Boolean    @default(true)
+  districts District[]
+
+  @@map("regions")
+}
+
+model District {
+  code       String        @id
+  name       String
+  regionCode String        @map("region_code")
+  region     Region        @relation(fields: [regionCode], references: [code], onDelete: Cascade)
+  villages   Village[]
+  areas      ServiceArea[]
+
+  @@index([regionCode])
+  @@map("districts")
+}
+
+model Village {
+  code         String          @id
+  name         String
+  districtCode String          @map("district_code")
+  district     District        @relation(fields: [districtCode], references: [code], onDelete: Cascade)
+  addresses    UserAddress[]
+  pickups      PickupRequest[]
+  reports      WasteReport[]
+
+  @@index([districtCode])
+  @@map("villages")
+}
+
+/// Satu kecamatan dilayani satu organisasi pengelola.
+model ServiceArea {
+  districtCode String       @id @map("district_code")
+  orgId        String       @map("org_id") @db.Uuid
+  district     District     @relation(fields: [districtCode], references: [code], onDelete: Cascade)
+  org          Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([orgId])
+  @@map("service_areas")
+}
+
+model WasteFacility {
+  id         String       @id @default(uuid()) @db.Uuid
+  orgId      String       @map("org_id") @db.Uuid
+  name       String
+  type       FacilityType
+  address    String?
+  lat        Float
+  lng        Float
+  active     Boolean      @default(true)
+  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  deletedAt  DateTime?    @map("deleted_at") @db.Timestamptz
+  org        Organization @relation(fields: [orgId], references: [id])
+
+  @@index([orgId])
+  @@map("waste_facilities")
+}
+
+// ---------- Sampah ----------
+model WasteCategory {
+  code     CategoryCode @id
+  name     String
+  color    String
+  guidance String
+  separate Boolean      @default(false)
+  /// kg per liter, untuk perkiraan berat.
+  density  Float
+  items    WasteItem[]
+  pickups  PickupRequest[]
+  prices   WastePrice[]
+  deposits WasteDeposit[]
+
+  @@map("waste_categories")
+}
+
+model WasteItem {
+  code         String       @id
+  name         String
+  categoryCode CategoryCode @map("category_code")
+  recyclable   String
+  sorting      String
+  handling     String
+  education    String
+  active       Boolean      @default(true)
+  category     WasteCategory @relation(fields: [categoryCode], references: [code])
+  prices       WastePrice[]
+  deposits     WasteDeposit[]
+
+  @@index([categoryCode])
+  @@map("waste_items")
+}
+
+model WasteClassification {
+  id             String        @id @default(uuid()) @db.Uuid
+  userId         String        @map("user_id") @db.Uuid
+  imageId        String?       @map("image_id") @db.Uuid
+  itemCode       String?       @map("item_code")
+  categoryCode   CategoryCode? @map("category_code")
+  confidence     Float
+  status         String
+  objects        Json          @default("[]")
+  mixed          Boolean       @default(false)
+  hazardous      Boolean       @default(false)
+  modelVersion   String        @map("model_version")
+  correctedItem  String?       @map("corrected_item")
+  correctedCategory CategoryCode? @map("corrected_category")
+  correctedAt    DateTime?     @map("corrected_at") @db.Timestamptz
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pickups        PickupRequest[]
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
+  @@map("waste_classifications")
+}
+
+model PickupRequest {
+  id               String        @id @default(uuid()) @db.Uuid
+  code             String        @unique
+  orgId            String        @map("org_id") @db.Uuid
+  userId           String        @map("user_id") @db.Uuid
+  serviceType      ServiceType   @map("service_type")
+  categoryCode     CategoryCode  @map("category_code")
+  classificationId String?       @map("classification_id") @db.Uuid
+  reportId         String?       @unique @map("report_id") @db.Uuid
+  volumeLiters     Float         @map("volume_liters")
+  estimatedKg      Float         @map("estimated_kg")
+  actualKg         Float?        @map("actual_kg")
+  actualLiters     Float?        @map("actual_liters")
+  lat              Float
+  lng              Float
+  address          String
+  villageId        String        @map("village_id")
+  note             String?
+  preferredDate    DateTime      @map("preferred_date") @db.Date
+  preferredTime    String        @map("preferred_time")
+  scheduleId       String?       @map("schedule_id") @db.Uuid
+  scheduledDate    DateTime?     @map("scheduled_date") @db.Date
+  scheduledTime    String?       @map("scheduled_time")
+  priority         Int           @default(0)
+  status           PickupStatus  @default(MENUNGGU)
+  statusNote       String?       @map("status_note")
+  completedAt      DateTime?     @map("completed_at") @db.Timestamptz
+  clientKey        String?       @map("client_key")
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+  org              Organization  @relation(fields: [orgId], references: [id])
+  user             User          @relation(fields: [userId], references: [id])
+  category         WasteCategory @relation(fields: [categoryCode], references: [code])
+  village          Village       @relation(fields: [villageId], references: [code])
+  classification   WasteClassification? @relation(fields: [classificationId], references: [id], onDelete: SetNull)
+  report           WasteReport?  @relation(fields: [reportId], references: [id])
+  schedule         PickupSchedule? @relation(fields: [scheduleId], references: [id])
+  images           PickupImage[]
+  assignment       PickupAssignment?
+  logs             PickupStatusLog[]
+  rating           PickupRating?
+
+  @@unique([userId, clientKey])
+  @@index([orgId, status])
+  @@index([orgId, createdAt])
+  @@index([orgId, scheduledDate])
+  @@index([userId, createdAt])
+  @@index([villageId])
+  @@map("pickup_requests")
+}
+
+model PickupImage {
+  id        String        @id @default(uuid()) @db.Uuid
+  pickupId  String        @map("pickup_id") @db.Uuid
+  fileId    String        @map("file_id") @db.Uuid
+  kind      ImageKind
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  pickup    PickupRequest @relation(fields: [pickupId], references: [id], onDelete: Cascade)
+
+  @@index([pickupId])
+  @@map("pickup_request_images")
+}
+
+model PickupSchedule {
+  id         String    @id @default(uuid()) @db.Uuid
+  orgId      String    @map("org_id") @db.Uuid
+  date       DateTime  @db.Date
+  time       String
+  employeeId String?   @map("employee_id") @db.Uuid
+  vehicleId  String?   @map("vehicle_id") @db.Uuid
+  route      Json?
+  note       String?
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  org        Organization @relation(fields: [orgId], references: [id])
+  employee   Employee? @relation(fields: [employeeId], references: [id])
+  vehicle    Vehicle?  @relation(fields: [vehicleId], references: [id])
+  pickups    PickupRequest[]
+
+  @@index([orgId, date])
+  @@index([employeeId, date])
+  @@map("pickup_schedules")
+}
+
+model PickupAssignment {
+  pickupId   String        @id @map("pickup_id") @db.Uuid
+  employeeId String        @map("employee_id") @db.Uuid
+  vehicleId  String?       @map("vehicle_id") @db.Uuid
+  sequence   Int           @default(0)
+  assignedBy String?       @map("assigned_by") @db.Uuid
+  assignedAt DateTime      @default(now()) @map("assigned_at") @db.Timestamptz
+  startedAt  DateTime?     @map("started_at") @db.Timestamptz
+  arrivedAt  DateTime?     @map("arrived_at") @db.Timestamptz
+  finishedAt DateTime?     @map("finished_at") @db.Timestamptz
+  pickup     PickupRequest @relation(fields: [pickupId], references: [id], onDelete: Cascade)
+  employee   Employee      @relation(fields: [employeeId], references: [id])
+  vehicle    Vehicle?      @relation(fields: [vehicleId], references: [id])
+
+  @@index([employeeId])
+  @@map("pickup_assignments")
+}
+
+model PickupStatusLog {
+  id        String        @id @default(uuid()) @db.Uuid
+  pickupId  String        @map("pickup_id") @db.Uuid
+  from      PickupStatus?
+  to        PickupStatus
+  note      String?
+  byUserId  String?       @map("by_user_id") @db.Uuid
+  /// Kunci dari ponsel petugas supaya kiriman ulang saat offline tidak tercatat dua kali.
+  eventKey  String?       @unique @map("event_key")
+  /// Waktu kejadian di ponsel; berbeda dari created_at bila dikirim belakangan.
+  at        DateTime      @default(now()) @db.Timestamptz
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  pickup    PickupRequest @relation(fields: [pickupId], references: [id], onDelete: Cascade)
+
+  @@index([pickupId, at])
+  @@map("pickup_status_logs")
+}
+
+model PickupRating {
+  pickupId   String        @id @map("pickup_id") @db.Uuid
+  employeeId String        @map("employee_id") @db.Uuid
+  stars      Int
+  comment    String?
+  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  pickup     PickupRequest @relation(fields: [pickupId], references: [id], onDelete: Cascade)
+  employee   Employee      @relation(fields: [employeeId], references: [id])
+
+  @@index([employeeId])
+  @@map("pickup_ratings")
+}
+
+model WasteReport {
+  id          String       @id @default(uuid()) @db.Uuid
+  code        String       @unique
+  orgId       String       @map("org_id") @db.Uuid
+  userId      String       @map("user_id") @db.Uuid
+  kind        ReportKind
+  description String
+  lat         Float
+  lng         Float
+  address     String?
+  villageId   String       @map("village_id")
+  occurredAt  DateTime     @map("occurred_at") @db.Timestamptz
+  priority    Int          @default(0)
+  status      ReportStatus @default(BARU)
+  adminNote   String?      @map("admin_note")
+  closedAt    DateTime?    @map("closed_at") @db.Timestamptz
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  org         Organization @relation(fields: [orgId], references: [id])
+  user        User         @relation(fields: [userId], references: [id])
+  village     Village      @relation(fields: [villageId], references: [code])
+  images      WasteReportImage[]
+  pickup      PickupRequest?
+
+  @@index([orgId, status])
+  @@index([userId])
+  @@map("waste_reports")
+}
+
+model WasteReportImage {
+  id       String      @id @default(uuid()) @db.Uuid
+  reportId String      @map("report_id") @db.Uuid
+  fileId   String      @map("file_id") @db.Uuid
+  kind     ImageKind   @default(PERMINTAAN)
+  report   WasteReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@index([reportId])
+  @@map("waste_report_images")
+}
+
+// ---------- Petugas dan kendaraan ----------
+model Employee {
+  id          String         @id @default(uuid()) @db.Uuid
+  userId      String         @unique @map("user_id") @db.Uuid
+  orgId       String         @map("org_id") @db.Uuid
+  employeeNo  String         @unique @map("employee_no")
+  position    String
+  dailyCapacity Int          @default(20) @map("daily_capacity")
+  categories  CategoryCode[]
+  districts   String[]
+  active      Boolean        @default(true)
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime       @updatedAt @map("updated_at") @db.Timestamptz
+  user        User           @relation(fields: [userId], references: [id])
+  org         Organization   @relation(fields: [orgId], references: [id])
+  shifts      EmployeeSchedule[]
+  location    EmployeeLocation?
+  vehicle     VehicleAssignment?
+  assignments PickupAssignment[]
+  schedules   PickupSchedule[]
+  ratings     PickupRating[]
+  taskLogs    EmployeeTaskLog[]
+
+  @@index([orgId])
+  @@map("employees")
+}
+
+model EmployeeSchedule {
+  id         String   @id @default(uuid()) @db.Uuid
+  employeeId String   @map("employee_id") @db.Uuid
+  weekday    Int
+  start      String
+  end        String
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, weekday])
+  @@map("employee_schedules")
+}
+
+/// Hanya posisi terakhir selama bertugas. Riwayat perjalanan sengaja tidak disimpan.
+model EmployeeLocation {
+  employeeId String   @id @map("employee_id") @db.Uuid
+  pickupId   String   @map("pickup_id") @db.Uuid
+  lat        Float
+  lng        Float
+  accuracy   Float?
+  at         DateTime @default(now()) @db.Timestamptz
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([at])
+  @@map("employee_locations")
+}
+
+model Vehicle {
+  id             String       @id @default(uuid()) @db.Uuid
+  orgId          String       @map("org_id") @db.Uuid
+  plate          String       @unique
+  name           String
+  capacityLiters Float        @map("capacity_liters")
+  capacityKg     Float        @map("capacity_kg")
+  active         Boolean      @default(true)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  deletedAt      DateTime?    @map("deleted_at") @db.Timestamptz
+  org            Organization @relation(fields: [orgId], references: [id])
+  holder         VehicleAssignment?
+  assignments    PickupAssignment[]
+  schedules      PickupSchedule[]
+
+  @@index([orgId])
+  @@map("vehicles")
+}
+
+model VehicleAssignment {
+  vehicleId  String   @id @map("vehicle_id") @db.Uuid
+  employeeId String   @unique @map("employee_id") @db.Uuid
+  since      DateTime @default(now()) @db.Timestamptz
+  vehicle    Vehicle  @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@map("vehicle_assignments")
+}
+
+/// Kendala yang dilaporkan petugas.
+model EmployeeTaskLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  employeeId String   @map("employee_id") @db.Uuid
+  pickupId   String?  @map("pickup_id") @db.Uuid
+  kind       String
+  note       String
+  eventKey   String?  @unique @map("event_key")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([employeeId, createdAt])
+  @@map("employee_task_logs")
+}
+
+// ---------- AI ----------
+model AiClassificationLog {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String?  @map("user_id") @db.Uuid
+  modelVersion String?  @map("model_version")
+  latencyMs    Int      @map("latency_ms")
+  status       String
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([createdAt])
+  @@map("ai_classification_logs")
+}
+
+model AiPredictionLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  orgId     String?  @map("org_id") @db.Uuid
+  kind      String
+  method    String
+  input     Json
+  output    Json
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([orgId, createdAt])
+  @@map("ai_prediction_logs")
+}
+
+model AiRecommendation {
+  id        String               @id @default(uuid()) @db.Uuid
+  orgId     String               @map("org_id") @db.Uuid
+  kind      String
+  payload   Json
+  status    RecommendationStatus @default(DIUSULKAN)
+  decidedBy String?              @map("decided_by") @db.Uuid
+  decidedAt DateTime?            @map("decided_at") @db.Timestamptz
+  createdAt DateTime             @default(now()) @map("created_at") @db.Timestamptz
+  org       Organization         @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([orgId, status])
+  @@map("ai_recommendations")
+}
+
+model AiModelVersion {
+  version   String   @id
+  purpose   String
+  metrics   Json
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("ai_model_versions")
+}
+
+/// Setiap pertanyaan ke asisten dan data apa yang dibukanya.
+model AssistantLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  engine    String
+  tools     String[]
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([userId, createdAt])
+  @@map("assistant_logs")
+}
+
+// ---------- Bank sampah ----------
+model WasteBank {
+  id         String       @id @default(uuid()) @db.Uuid
+  orgId      String       @map("org_id") @db.Uuid
+  name       String
+  address    String
+  phone      String?
+  lat        Float
+  lng        Float
+  /// [{day:1..7, open:"08:00", close:"15:00"}]
+  hours      Json         @default("[]")
+  active     Boolean      @default(true)
+  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  deletedAt  DateTime?    @map("deleted_at") @db.Timestamptz
+  org        Organization @relation(fields: [orgId], references: [id])
+  operators  WasteBankOperator[]
+  prices     WastePrice[]
+  customers  WasteBankCustomer[]
+  deposits   WasteDeposit[]
+
+  @@index([orgId])
+  @@map("waste_banks")
+}
+
+model WasteBankOperator {
+  userId String    @id @map("user_id") @db.Uuid
+  bankId String    @map("bank_id") @db.Uuid
+  bank   WasteBank @relation(fields: [bankId], references: [id], onDelete: Cascade)
+
+  @@index([bankId])
+  @@map("waste_bank_operators")
+}
+
+model WastePrice {
+  id           String        @id @default(uuid()) @db.Uuid
+  bankId       String        @map("bank_id") @db.Uuid
+  itemCode     String        @map("item_code")
+  categoryCode CategoryCode  @map("category_code")
+  pricePerKg   Int           @map("price_per_kg")
+  active       Boolean       @default(true)
+  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+  bank         WasteBank     @relation(fields: [bankId], references: [id], onDelete: Cascade)
+  item         WasteItem     @relation(fields: [itemCode], references: [code])
+  category     WasteCategory @relation(fields: [categoryCode], references: [code])
+
+  @@unique([bankId, itemCode])
+  @@map("waste_prices")
+}
+
+model WasteBankCustomer {
+  id       String    @id @default(uuid()) @db.Uuid
+  bankId   String    @map("bank_id") @db.Uuid
+  userId   String    @map("user_id") @db.Uuid
+  number   String    @unique
+  balance  Int       @default(0)
+  joinedAt DateTime  @default(now()) @map("joined_at") @db.Timestamptz
+  bank     WasteBank @relation(fields: [bankId], references: [id])
+  user     User      @relation(fields: [userId], references: [id])
+  deposits WasteDeposit[]
+  transactions WasteTransaction[]
+
+  @@unique([bankId, userId])
+  @@map("waste_bank_customers")
+}
+
+model WasteDeposit {
+  id           String        @id @default(uuid()) @db.Uuid
+  code         String        @unique
+  bankId       String        @map("bank_id") @db.Uuid
+  customerId   String        @map("customer_id") @db.Uuid
+  itemCode     String        @map("item_code")
+  categoryCode CategoryCode  @map("category_code")
+  plannedDate  DateTime      @map("planned_date") @db.Date
+  estimatedKg  Float?        @map("estimated_kg")
+  /// Hanya diisi dari timbangan. Nilai rupiah tidak pernah dihitung dari perkiraan.
+  actualKg     Float?        @map("actual_kg")
+  pricePerKg   Int?          @map("price_per_kg")
+  amount       Int?
+  status       DepositStatus @default(DIAJUKAN)
+  note         String?
+  handledBy    String?       @map("handled_by") @db.Uuid
+  handledAt    DateTime?     @map("handled_at") @db.Timestamptz
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  bank         WasteBank     @relation(fields: [bankId], references: [id])
+  customer     WasteBankCustomer @relation(fields: [customerId], references: [id])
+  item         WasteItem     @relation(fields: [itemCode], references: [code])
+  category     WasteCategory @relation(fields: [categoryCode], references: [code])
+
+  @@index([bankId, status])
+  @@index([customerId])
+  @@map("waste_deposits")
+}
+
+model WasteTransaction {
+  id         String            @id @default(uuid()) @db.Uuid
+  customerId String            @map("customer_id") @db.Uuid
+  depositId  String?           @unique @map("deposit_id") @db.Uuid
+  kind       String
+  amount     Int
+  balance    Int
+  note       String?
+  byUserId   String            @map("by_user_id") @db.Uuid
+  createdAt  DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  customer   WasteBankCustomer @relation(fields: [customerId], references: [id])
+
+  @@index([customerId, createdAt])
+  @@map("waste_transactions")
+}
+
+// ---------- Notifikasi ----------
+model Notification {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  title     String
+  body      String
+  kind      String
+  refId     String?   @map("ref_id")
+  dedupeKey String?   @unique @map("dedupe_key")
+  readAt    DateTime? @map("read_at") @db.Timestamptz
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("notifications")
+}
+
+model NotificationPreference {
+  userId String  @id @map("user_id") @db.Uuid
+  push   Boolean @default(true)
+  email  Boolean @default(false)
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notification_preferences")
+}
+
+model DeviceToken {
+  token     String   @id
+  userId    String   @map("user_id") @db.Uuid
+  sessionId String?  @map("session_id") @db.Uuid
+  platform  String
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("device_tokens")
+}
+
+// ---------- Keamanan ----------
+model AuditLog {
+  id       String   @id @default(uuid()) @db.Uuid
+  orgId    String?  @map("org_id") @db.Uuid
+  userId   String?  @map("user_id") @db.Uuid
+  actor    String?
+  action   String
+  entity   String
+  entityId String?  @map("entity_id")
+  detail   Json?
+  at       DateTime @default(now()) @db.Timestamptz
+
+  @@index([orgId, at])
+  @@index([at])
+  @@map("audit_logs")
+}
+
+model SecurityEvent {
+  id     String   @id @default(uuid()) @db.Uuid
+  userId String?  @map("user_id") @db.Uuid
+  kind   String
+  detail String?
+  at     DateTime @default(now()) @db.Timestamptz
+
+  @@index([at])
+  @@map("security_events")
+}
+
+model ConsentRecord {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  kind      String
+  version   String
+  granted   Boolean
+  at        DateTime  @default(now()) @db.Timestamptz
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, kind])
+  @@map("consent_records")
+}
+
+/// Siapa membuka foto atau lokasi milik orang lain.
+model AccessLog {
+  id       String   @id @default(uuid()) @db.Uuid
+  userId   String   @map("user_id") @db.Uuid
+  resource String
+  refId    String   @map("ref_id")
+  at       DateTime @default(now()) @db.Timestamptz
+
+  @@index([at])
+  @@index([refId])
+  @@map("access_logs")
+}
+
+/// Foto terenkripsi. Isi disimpan di object storage (S3) bila dikonfigurasi, selain itu di kolom data.
+model StoredFile {
+  id        String   @id @default(uuid()) @db.Uuid
+  ownerId   String   @map("owner_id") @db.Uuid
+  orgId     String?  @map("org_id") @db.Uuid
+  purpose   String
+  mime      String
+  size      Int
+  sha256    String
+  objectKey String?  @map("object_key")
+  data      Bytes?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([ownerId])
+  @@index([purpose, createdAt])
+  @@map("stored_files")
+}
+
+model AppSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("app_settings")
+}

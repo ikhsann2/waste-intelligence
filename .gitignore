@@ -1,3 +1,40 @@
-__pycache__/
-*.onnx
 node_modules/
+dist/
+coverage/
+# Rahasia dan data pengguna: tidak boleh masuk GitHub
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+key.properties
+*secrets.json
+*service-account*.json
+google-services.json
+*.dump
+*.backup
+*.sql
+!backend/prisma/migrations/**/*.sql
+*.xlsx
+*.csv
+*.log
+backend/public/
+# Model AI diunduh dari halaman rilis
+*.onnx
+cache-*.npz
+__pycache__/
+.pytest_cache/
+.venv/
+# Dibuat ulang oleh mobile/tool/prepare_platforms.py
+mobile/android/
+mobile/web/
+mobile/build/
+mobile/.dart_tool/
+mobile/.flutter-plugins*
+mobile/.metadata
+mobile/*.iml
+.idea/
+.vscode/
