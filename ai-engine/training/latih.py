@@ -259,6 +259,7 @@ ims, my = [x for x, k in zip(ims, g) if k], my[g]
 dark = lambda f: [ImageEnhance.Brightness(x).enhance(f) for x in ims]
 rep['lighting'] = {n: flow(embed(v), my) for n, v in (('normal', ims), ('redup 45%', dark(.45)), ('gelap 20%', dark(.2)), ('silau 180%', dark(1.8)), ('kontras rendah', [ImageEnhance.Contrast(x).enhance(.4) for x in ims]))}
 import shutil  # noqa: E402
+(ROOT / 'classification/model').mkdir(exist_ok=True)
 shutil.copy(OUT / 'kepala.npz', ROOT / 'classification/model/kepala.npz')
 clf = M.WasteClassifier(OUT); tcat = cat_true(my); hit = tot = flagged = n = 0; lat = []
 for _ in range(150):
