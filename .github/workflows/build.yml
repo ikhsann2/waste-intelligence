@@ -82,7 +82,7 @@ jobs:
       - name: Bangun APK
         working-directory: mobile
         env:
-          API_URL: ${{ vars.API_URL }}
+          API_URL: ${{ vars.API_URL || 'https://waste-intelligence-production.up.railway.app' }}
         run: |
           flutter build apk --release --build-number="$GITHUB_RUN_NUMBER" --dart-define=API_URL="$API_URL" --dart-define=FIREBASE_APP_ID="${{ vars.FIREBASE_APP_ID }}" --dart-define=FIREBASE_API_KEY="${{ vars.FIREBASE_API_KEY }}" --dart-define=FIREBASE_SENDER_ID="${{ vars.FIREBASE_SENDER_ID }}" --dart-define=FIREBASE_PROJECT_ID="${{ vars.FIREBASE_PROJECT_ID }}"
           cp build/app/outputs/flutter-apk/app-release.apk ../WasteIntelligence.apk

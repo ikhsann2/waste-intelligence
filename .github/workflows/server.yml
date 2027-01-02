@@ -1,0 +1,32 @@
+name: Uji server online
+
+on:
+  push:
+    branches: [main]
+    paths: ["uji/asap.mjs", ".github/workflows/server.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  asap:
+    name: Scan foto asli lewat server online
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SERVER: ${{ vars.API_URL || 'https://waste-intelligence-production.up.railway.app' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Bangunkan server
+        run: curl -fsS --retry 10 --retry-delay 6 --retry-all-errors "$SERVER/api/health"
+      - name: Scan empat foto
+        run: node uji/asap.mjs
+      - name: Header keamanan dan batas akses
+        run: |
+          curl -fsSI "$SERVER/" | tee /tmp/h
+          grep -qi '^strict-transport-security' /tmp/h && grep -qi '^content-security-policy' /tmp/h && grep -qi '^x-content-type-options' /tmp/h
+          for p in users pickups organizations reports maps/active-workers audit-logs; do s=$(curl -s -o /dev/null -w '%{http_code}' "$SERVER/api/$p"); echo "$p $s"; [ "$s" = 401 ] || [ "$s" = 404 ]; done

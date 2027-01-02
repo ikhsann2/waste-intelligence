@@ -34,6 +34,26 @@ export async function seed(db: PrismaClient) {
     await db.user.create({ data: { email, passwordHash: await hashPassword(password), mustChangePass: !process.env.SEED_ADMIN_PASSWORD, profile: { create: { fullName: 'Super Admin' } }, role: { create: { roleCode: 'SUPER_ADMIN' } }, ...(org && { membership: { create: { orgId: org.id } } }) } });
     console.log(`Super Admin dibuat: ${email}${process.env.SEED_ADMIN_PASSWORD ? ' (kata sandi dari SEED_ADMIN_PASSWORD)' : `, kata sandi sementara: ${password}`}`);
   }
+  if (process.env.SEED_TRIAL === 'on') await trial(db);
+}
+/** Akun coba untuk tiap peran. Kata sandinya acak, dicetak sekali di log, dan wajib diganti saat pertama masuk. */
+async function trial(db: PrismaClient) {
+  const org = await db.organization.findFirst({ orderBy: { createdAt: 'asc' } }), area = org && (await db.serviceArea.findFirst({ where: { orgId: org.id }, orderBy: { districtCode: 'asc' } })), village = area && (await db.village.findFirst({ where: { districtCode: area.districtCode }, orderBy: { code: 'asc' } }));
+  if (!org || !village) return;
+  const add = async (email: string, fullName: string, roleCode: RoleCode, extra: object = {}) => {
+    if (await db.user.count({ where: { email } })) return null;
+    const password = readableCode(12), u = await db.user.create({ data: { email, passwordHash: await hashPassword(password), mustChangePass: true, profile: { create: { fullName } }, role: { create: { roleCode } }, membership: { create: { orgId: org.id } }, ...extra }, include: { employee: true } });
+    console.log(`Akun coba ${ROLE_NAMES[roleCode]}: ${email}, kata sandi sementara: ${password}`);
+    return u;
+  };
+  await add('admin@wasteintelligence.id', 'Admin Coba', 'ADMIN');
+  await add('warga@wasteintelligence.id', 'Warga Coba', 'CITIZEN', { addresses: { create: { street: 'Alamat coba', villageId: village.code, isPrimary: true } } });
+  const w = await add('petugas@wasteintelligence.id', 'Petugas Coba', 'WORKER', { employee: { create: { orgId: org.id, employeeNo: `PTG-${readableCode(5)}`, position: 'Petugas pengangkut' } } });
+  if (w?.employee) {
+    await db.employeeSchedule.createMany({ data: [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({ employeeId: w.employee!.id, weekday, start: '06:00', end: '22:00' })) });
+    const v = await db.vehicle.create({ data: { orgId: org.id, name: 'Kendaraan Coba', plate: 'COBA 1', capacityLiters: 1000, capacityKg: 400 } });
+    await db.vehicleAssignment.create({ data: { vehicleId: v.id, employeeId: w.employee.id } });
+  }
 }
 if (require.main === module) {
   const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
